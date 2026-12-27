@@ -34,7 +34,7 @@
 | 3 | `1ca1abe` | docs | add feasibility research for stage 0 |
 | 4 | `11eccaf` | docs | add stage-0 PRD |
 | 5 | `a59980c` | docs | add atlas-to-compose design mapping |
-| 6 | 见 `git log` 中 `docs: add stage-0 report and finalize status` | docs | add stage-0 report and finalize status |
+| 6 | `e057366` | docs | add stage-0 report and finalize status |
 | 7 | 见 `git log` 中 `docs: record stage-0 commit hashes in STATUS` | docs | 把第 6 笔的 hash 回填到本文件（本文件无法记录自身提交的 hash，第 7 笔的 hash 以 `git log` 为准） |
 
 > 查看方式：`git -C D:\DSHWork\ai-writing-app log --oneline`。
