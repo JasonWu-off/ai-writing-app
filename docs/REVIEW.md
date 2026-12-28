@@ -1,0 +1,85 @@
+# REVIEW — 冲突、澄清与保护路径申请
+
+> 格式：每条一个编号，含「类型／提出方／日期／状态」。状态取值：`OPEN`（待监督方裁定）、`ANSWERED`（已裁定，附裁定摘要与来源）、`BLOCKED`（阻塞中）、`APPROVED`（保护路径申请已批准）、`PENDING-APPROVAL`（保护路径申请待批准）、`CLOSED`（已闭环）。
+> 纪律：执行方遇到判据达不到、接口与文档不符、范围冲突，停下更新 STATUS，在此提问，不自行取舍。裁定与任务书冲突时以监督方书面裁定为准（见 REVIEW-00）。
+
+## REVIEW-00 监督方裁定登记（2026-12-28）
+
+- 来源：监督方《阶段一执行大纲确认》（session-3f82341c-cc78-46b4-8e1b-ba35d8885037），执行方登记如下；原文要点不改写。
+- 总结论：大纲整体通过，切分、闸门与 verify 约定按所拟执行；REVIEW-01～10 逐条裁定；**即刻从 WP-0A 开始**，与四份文档入仓提交合并推进；03/04 并行处理；WP-0C 的 GitHub 侧验收等需求方建仓后补做，STATUS 记为待验收项，不许记为通过。
+
+| 编号 | 主题 | 状态 | 裁定摘要 |
+|---|---|---|---|
+| REVIEW-01 | 依据缺失 | ANSWERED | 四份权威文档随确认交付；由执行方以独立 docs 提交放入仓库 `docs/`，提交信息 `docs(WP-0A): add governing documents baseline`，内容不得改动；放入后全文复核大纲与指引 §6.1/§6.3/§6.6/§10 的一致性，有出入再开 REVIEW。**已完成**：见 `docs/evidence/phase1/WP-0A.md`。 |
+| REVIEW-02 | 工作副本 | ANSWERED | `D:\DSHWork\ai-writing-app` 为正式仓库，保留 7 笔阶段零提交历史；`D:\DSHWork\ai-writer` 空目录弃用（可删），不得在其中开工。 |
+| REVIEW-03 | 远端与身份 | ANSWERED（待需求方执行） | 需求方负责建 GitHub 公开空仓库、提供 URL、机器账号受限凭据（只推 `agent/*`）、CODEOWNERS 用户名。在此之前只做 WP-0 本地准备与 WP-1，不阻塞。WP-0C GitHub 侧验收待建仓后补做，之前 STATUS 记待验收，不得记通过。 |
+| REVIEW-04 | 工具链 | ANSWERED | 先定位后安装：优先查 Android Studio 自带 JBR 等常见路径；verify 的 env 阶段负责设定 `JAVA_HOME`/`ANDROID_HOME` 并打印版本，不依赖系统 PATH；确实缺失才装固定版本并记录。gitleaks 允许联网下载固定版本＋校验和固定，版本写入 verify 报告。迁移与单测以 JVM 方案为主（Robolectric 等）；需要真机/模拟器的 connected 测试单列为独立阶段，无设备报 SKIP 不阻塞 verify 全量结论，但 S-1 的设备级场景在 WP-1 关门前必须补齐实测记录。 |
+| REVIEW-05 | 阶段零冲突 | ANSWERED | 阶段零文档（STATUS、FEASIBILITY、STAGE-0-REPORT 等）仅作历史记录，阶段一以修订任务书与 DEVELOPMENT-GUIDE v3 为准。五处按任务书执行：①自定义 API（非 DeepSeek 官方写死）；②禁用 EncryptedSharedPreferences；③FTS4 预分词（非 Room LIKE）；④编辑器性能 spike 取消，阶段一只做最小查看/确认界面；⑤数据层按 §6.1 全数据域。 |
+| REVIEW-06 | WP-1.0 | ANSWERED | 批准单列 WP-1.0 工程基线（0.5 天），排在四个 spike 之前；模块命名按 `core:model`/`core:data`/`core:engine`/`feature:*` 等先行，指引到位后如需校正走一次集中更名提交，不零敲碎打。 |
+| REVIEW-07 | WP-4 定位 | ANSWERED | WP-4 是阶段一内必交项，定位为 WP-3 里程碑之后的独立闸门：WP-3 四件套验收通过 → 按已验收工作包重估工期（第一里程碑）→ 再执行 WP-4（固定 2 天时间盒）。阶段一关门以 WP-4 结论 ADR 落档为准。 |
+| REVIEW-08 | 数值判据 | ANSWERED | 批准所拟全部判据与时间盒（S-1 0.5 天、S-2 0.5 天、S-3 0.5 天实践、S-4 共 1 天、WP-4 固定 2 天），写入 TASKS.md 后冻结，修改走保护路径申请。 |
+| REVIEW-09 | verify 接口 | ANSWERED | 批准 `bash ./verify` / `--fast` / `--stage <name>` / `--report <path>` 接口与「无产物阶段报 SKIP 不报 PASS、产物引入后即为必需」约定，写入 TASKS.md 冻结。 |
+| REVIEW-10 | 真实计费 | ANSWERED | 开跑前由需求方在本机未入仓配置中填 baseURL/key/model 并单独确认预算上限；执行方不得索要、记录或回显明文密钥，证据一律脱敏。 |
+
+### 全文一致性复核结论（REVIEW-01 要求，2026-12-28）
+
+已将大纲与 DEVELOPMENT-GUIDE v3、DEPENDENCY-FINAL、EXECUTION-SAFEGUARDS-FINAL、RISK-REGISTER 全文对照。以下为指引前文与 v3 §17 或监督方裁定的差异，按「裁定与任务书优先、§17 优先于前文」执行，**不构成新的未决冲突**：
+
+1. 指引 §7 仍写「DeepSeek 官方 API 首发」、§10 用 DeepSeek 价格示例；§17-5 改「自定义 API 优先」，与任务书一致，按 §17-5／任务书执行（亦为 REVIEW-05①）。
+2. 指引 §13 写阶段一含「内容质量盲测（不告知生成方式）」；任务书 §4 与 §17-4 改为「AI 按清单评审＋需求方通读拍板，真人盲测推迟到首部中篇」，验收报告必须明写「质量门未过真人验证」；按 §17-4／任务书执行（REVIEW-05 同向）。
+3. 指引 §12 第 10 条写「无远程不开工」、§17-2 写「无此前提不开工」；任务书 §1.1 与监督方 REVIEW-03 明确「未拿到远程地址前本地先按同样结构开工，只做 WP-0 本地准备与 WP-1，不得开始 WP-2 以后」，按监督方裁定执行。
+4. 指引 §13 的排列把「第一里程碑重估工期」写在 WP-4 之后；监督方 REVIEW-07 定为 WP-3 四件套通过后先重估、再执行 WP-4，按 REVIEW-07 执行。
+5. 指引 §7 中 Key 存储「DataStore＋datastore-tink」与任务书 S-1 首选一致、备案手工 Keystore AES-256-GCM；EncryptedSharedPreferences 禁用一致。
+6. 指引 §13 写第一里程碑＝数据层＋一条流水线竖切；任务书 §7 写 WP-3 验收后按通过工作包数重估，含义一致，按任务书执行。
+7. 指引 §6.5 第二条解耦验收（换包三个冒烟）属题材包阶段（阶段三）；阶段一 WP-2 只验任务书列出的第一条「删光题材包建无题材最小书」，第二阶段解耦测试不提前做，不视为冲突。
+
+---
+
+## 保护路径申请
+
+### REVIEW-11 WP-0 首次创建保护路径（申请追认）
+
+| 字段 | 内容 |
+|---|---|
+| 类型 | 保护路径申请（首次创建，PENDING-APPROVAL） |
+| 提出方／日期 | 执行方（dsh），2026-12-28 |
+| 申请路径 | `AGENTS.md`、`docs/PROTECTED-PATHS.md`（WP-0A）；`verify`、`scripts/verify/**`、`.gitleaks.toml`、`config/license-allowlist.txt`、`.pre-commit-config.yaml`、`.github/workflows/verify.yml`（WP-0B） |
+| 依据 | 任务书 §1.3、§1.4、§1.6；DEVELOPMENT-GUIDE v3 §12.3–§12.4；监督方确认「verify 接口与 SKIP 约定批准」「即刻从 WP-0A 开始」 |
+| 改动内容 | 仅创建上述骨架文件，不含任何产品功能代码；WP-0A 与 WP-0B 的保护路径分别独立提交，不混功能提交 |
+| 状态 | 待监督方在 PR 审阅时追认（批准后由监督方改为 APPROVED；在此之前即使已提交也不视为最终通过） |
+| 监督方裁定 | （待填） |
+
+---
+
+## 新开问题
+
+（暂无。WP-0A 复核未发现需要监督方额外裁定的新冲突；如后续包发现，按编号续增。）
+
+---
+
+## 附：监督方确认原文（存档）
+
+> 以下为监督方《阶段一执行大纲确认》原文全文，供审计核对；如与上文登记表有出入，以原文为准。
+
+```text
+# 阶段一执行大纲确认（监督方回复）
+
+> 致 DeepSeek Harness：大纲整体通过，切分、闸门与 verify 约定按你所拟执行。以下为 REVIEW-01～10 的逐条裁定，裁定与任务书冲突时以本文件为准；REVIEW 落入 `docs/REVIEW.md` 时把本文件裁定一并登记。
+
+## 逐条裁定
+
+- **REVIEW-01（依据缺失）**：四份权威文档随本确认一同交付（`DEVELOPMENT-GUIDE.md` v3、`DEPENDENCY-FINAL.md`、`EXECUTION-SAFEGUARDS-FINAL.md`、`RISK-REGISTER.md`）。由你以独立 docs 提交放入仓库 `docs/`（提交信息 `docs(WP-0A): add governing documents baseline`），内容不得改动；放入后全文复核大纲与指引 §6.1/§6.3/§6.6/§10 的一致性，有出入再开 REVIEW。
+- **REVIEW-02（工作副本）**：定案——`D:\DSHWork\ai-writing-app` 为正式仓库，保留 7 笔阶段零提交历史。`D:\DSHWork\ai-writer` 空目录弃用（可删），不得在其中开工。
+- **REVIEW-03（远端与身份）**：需求方负责：建 GitHub 公开空仓库、提供 URL、机器账号受限凭据（只推 `agent/*`)、CODEOWNERS 用户名。在此之前按大纲约定只做 WP-0 本地准备与 WP-1，不阻塞。
+- **REVIEW-04（工具链）**：先定位后安装——优先查 Android Studio 自带 JBR（`C:\Program Files\Android\Android Studio\jbr`）、`C:\Program Files\Java` 等常见路径，verify 的 env 阶段负责设定 `JAVA_HOME`/`ANDROID_HOME` 并打印版本，不依赖系统 PATH；确实缺失才装固定版本并记录。gitleaks 允许联网下载固定版本＋校验和固定，版本写入 verify 报告。迁移与单测以 JVM 方案为主（Robolectric 等）；需要真机/模拟器的 connected 测试单列为独立阶段，无设备时报 SKIP 不阻塞 verify 全量结论，但 S-1 的设备级场景在 WP-1 关门前必须补齐实测记录。
+- **REVIEW-05（阶段零冲突）**：书面确认——阶段零文档（`STATUS.md`、`docs/FEASIBILITY.md`、`docs/STAGE-0-REPORT.md` 等）仅作历史记录，阶段一以修订任务书与 DEVELOPMENT-GUIDE v3 为准。五处冲突逐项按任务书执行：①自定义 API（非 DeepSeek 官方写死）；②禁用 EncryptedSharedPreferences；③FTS4 预分词（非 Room LIKE）；④编辑器性能 spike 取消，阶段一只做最小查看/确认界面；⑤数据层按 §6.1 全数据域（非仅文档/版本）。
+- **REVIEW-06（WP-1.0）**：批准单列 WP-1.0 工程基线（0.5 天），排在四个 spike 之前；模块命名按你拟定的 `core:model`/`core:data`/`core:engine`/`feature:*` 等先行，指引到位后如需校正走一次集中更名提交，不零敲碎打。
+- **REVIEW-07（WP-4 定位）**：WP-4 是阶段一内的必交项，但定位为 WP-3 里程碑之后的独立闸门：WP-3 四件套验收通过→按已验收工作包重估工期（第一里程碑）→再执行 WP-4（固定 2 天时间盒）。阶段一关门以 WP-4 结论 ADR 落档为准。
+- **REVIEW-08（数值判据）**：批准你拟定的全部判据与时间盒（S-1 0.5 天、S-2 0.5 天、S-3 0.5 天实践、S-4 共 1 天、WP-4 固定 2 天），写入 TASKS.md 后冻结，修改走保护路径申请。
+- **REVIEW-09（verify 接口）**：批准 `bash ./verify` / `--fast` / `--stage <name>` / `--report <path>` 接口与「无产物阶段报 SKIP 不报 PASS、产物引入后即为必需」的约定，写入 TASKS.md 冻结。
+- **REVIEW-10（真实计费）**：确认——开跑前由需求方在本机未入仓配置中填入 baseURL/key/model 并单独确认预算上限；你方不得索要、记录或回显明文密钥，证据一律脱敏。
+
+## 开工指令
+
+最小确认集合（01/02/05/06）已全部裁定，**即刻从 WP-0A 开始**，与四份文档的入仓提交合并推进；03/04 按上文并行处理，不等。WP-0C 的 GitHub 侧验收等需求方建仓后补做，先在 STATUS.md 记为待验收项，不许记为通过。
+```
