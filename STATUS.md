@@ -7,49 +7,48 @@
 
 - **阶段一·地基，进行中**：监督与验收骨架 → 工程基线与四个 spike → 数据层 → 流水线最小竖切 → 增量再结算 A/B 探针（WP-4 为 WP-3 里程碑后的独立闸门）。
 - 阶段零文档仅作历史记录；阶段一权威依据为修订任务书、监督方裁定（`docs/REVIEW.md`）与 `docs/DEVELOPMENT-GUIDE.md` v3。
-- 最近更新：2026-12-28。
+- 最近更新：2026-12-28（晚）。
 
 ## 基线与分支
 
 | 项 | 值 |
 |---|---|
-| 远程仓库 | `origin` = `https://github.com/JasonWu-off/ai-writing-app.git`（公开）；`main`=`4d70227`（阶段零基线，未合并 WP-0 提交）；`agent/WP-0` 已推送 CI 修复提交 `d42552a`（记录提交随后推送到同一分支，head 前进；以 `git ls-remote` 为准） |
-| 执行方身份 | 机器账号 `jasonwu-dsh`（Write，push=true、admin=false）；本机 PAT 已通过 `git credential fill` 解析并核验身份，全程未打印明文；提交身份 `DSHWork Agent <agent@dshwork.local>` |
-| PR | #1「WP-0 + WP-1.0: repo skeleton, governance docs, CODEOWNERS, engineering baseline」open，base `main`，`mergeable_state=blocked`（保护要求批准，符合预期）；修复提交 `d42552a` 的 CI 已 success，记录提交推送后以最新 checks 为准 |
-| 监督方已验收基线 | WP-0A／WP-0B：`cd15e04` 复核通过（2026-12-28）；REVIEW-12 整改 `95cb0e3` 记录于 `a407830`；WP-1.0 与 WP-0C 待监督方最终验收 |
-| 最近提交 | `d42552a` `ci(WP-0C): fix setup-android packages, drop removed legacy tools package`；随后本记录提交 `chore(WP-0C): record CI rerun evidence and fix status` |
+| 远程仓库 | `origin` = `https://github.com/JasonWu-off/ai-writing-app.git`（公开） |
+| `main`（最新已验证基线） | `4a4dbdd3c2df242e57e003bd425f38ee1273e869` `Merge pull request #1 from JasonWu-off/agent/WP-0`；监督方签认时共 25 个提交 |
+| PR #1 | 已由监督方以仓库所有者身份批准并合并；合并提交 `4a4dbdd` |
+| 当前收尾分支 | `agent/WP-0C-closeout`（从 `origin/main` `4a4dbdd` 拉出；仅改 `docs/evidence/phase1/WP-0C.md`、`STATUS.md`、`TASKS.md`、`docs/REVIEW.md` 记录，不改代码/脚本/CI） |
+| 执行方身份 | 机器账号 `jasonwu-dsh`（Write；`push=true`、`admin=false`）；提交身份 `DSHWork Agent <agent@dshwork.local>` |
+| 凭据定案 | 经典 PAT，权限 `repo` ＋ `workflow`；由需求方在本机凭据存储录入，未打印/未入仓明文。**到期日 2027-03-28**，到期前由需求方续期。经验：涉及 `.github/workflows` 的推送前先确认 PAT 具备 `workflow` 权限（首次漏选导致推送被拒、CI 文件推不上） |
 
 ## 工作包状态（事实口径）
 
 | 包 | 状态 | 说明 |
 |---|---|---|
-| WP-0A | 已验收（监督方 2026-12-28） | 四份权威文档、三件套、保护路径清单、REVIEW、ORIGINS 等；REVIEW-11 已追认 |
-| WP-0B | 已验收（监督方 2026-12-28）；加严整改已落实 | `verify` 骨架＋gitleaks＋许可证策略＋CI/pre-commit；REVIEW-12 整改 `95cb0e3` 工作流四个动作固定完整提交 SHA，干净重跑 verify 退出 0 |
-| WP-0C | 已实施-待监督方验收（CI 已绿） | `CODEOWNERS` `5e5af08`；PR #1 已开；首次 CI `52232559364` 在 `Set up Android SDK` 失败（默认 `tools` 包已下架）→ 按监督方修复单提交 `d42552a`（仅加 `with.packages`）并推送 → 重跑 `52271992250` `conclusion=success`，job 245 秒，`Run verify (full)` success。监督方已实测分支保护与无批准不可合并。最终以监督方签认为准 |
-| WP-1.0 | 已实施-待监督方验收 | `40ea179`：Gradle 8.11.1 wrapper、AGP 8.7.3、Kotlin 2.0.21、Licensee 1.14.1、`:app` 最小壳＋单测；`40ea179` 与最终 HEAD 干净工作区全量 verify 退出 0 |
-| S-1～S-4 | 未开始 | 已放行本地开工；时间盒与判据冻结 |
-| WP-2、WP-3、WP-4 | 未开始 | WP-2 及以后须等 WP-0C 监督方签认完成（含服务器保护实测）后开工 |
+| WP-0A | 已验收（监督方 2026-12-28） | 四份权威文档原样入仓、三件套、保护路径清单、REVIEW、ORIGINS；REVIEW-11 追认 |
+| WP-0B | 已验收（监督方 2026-12-28） | `verify` 骨架＋gitleaks＋许可证策略＋CI/pre-commit；REVIEW-12 整改 `95cb0e3` 工作流四个动作固定完整提交 SHA；干净重跑 verify 退出 0 |
+| WP-0C | **已验收／完成（监督方 2026-12-28 晚签认）** | 三项实测全部通过：①直推 main 被拒 `GH006: Protected branch update failed for refs/heads/main — At least 1 approving review is required`；②CI 在 PR 上实际运行并通过（修复 `d42552a` 后 `52271992250` success，记录提交 `91fcfe2` 的 `52273143126` success）；③批准前不可合并（Merging is blocked）。PR #1 已批准合并：`4a4dbdd`，main 25 提交。详见 `docs/evidence/phase1/WP-0C.md`。收尾记录经 `agent/WP-0C-closeout` PR 合入后彻底关闭 |
+| WP-1.0 | 已实施，随 PR #1 合并入 main | `40ea179`：Gradle 8.11.1 wrapper、AGP 8.7.3、Kotlin 2.0.21、Licensee 1.14.1、`:app` 最小壳＋单测；干净工作区全量 verify 退出 0（build/unit/lint/license/gitleaks PASS，其余如实 SKIP）；监督方书面验收结论未单独列出，待确认 |
+| S-1～S-4 | 未开始 | 时间盒与判据冻结；S-1 设备级场景须在 WP-1 关闭前补完实测；S-3 真实接口待需求方在本机未入仓配置中填 baseURL/key/model（REVIEW-10），之前只做 fixture、不记通过 |
+| WP-2 | 已解冻（按监督方收尾单） | 收尾 PR 合并、WP-0C 彻底关闭后，按 TASKS.md 顺序开工；本分支不做 WP-2 代码 |
+| WP-3、WP-4 | 未开始 | 按顺序在 WP-2 后推进；WP-4 固定 2 天独立闸门 |
 
-## 已验证事实
+## WP-0C 最终验收证据摘要
 
-- 监督方复核 WP-0A／WP-0B：全新 detached worktree 跑 `bash ./verify` 退出 0、`dirty:false`；四份权威文档哈希一致；保护路径清单与提交链符合；REVIEW-11 追认；REVIEW-12 动作 SHA 固定整改完成。
-- WP-1.0 本地验证（`40ea179`，干净工作区）：`bash ./verify` 退出 0；env PASS（JDK 17.0.21.1、SDK android-34/35/36、Gradle 8.11.1、AGP 8.7.3、Kotlin 2.0.21）；build PASS（`app-debug.apk` 9,435,678 字节）；unit PASS（`AppInfoTest` 1 用例 0 失败）；lint PASS（0 errors, 3 warnings：OldTargetApi/DataExtractionRules/MissingApplicationIcon）；license PASS；gitleaks PASS（v8.30.1 全历史）；tokens/screenshot/arch/connected 如实 SKIP。首次因 compileSdk 34 与 core-ktx 1.15.0 要求 ≥35 失败，已安装 `platforms;android-35` 并改 compileSdk 35 后通过。
-- WP-0C CI 事实（GitHub API 核实）：
-  - 首次运行 `52232559364`（head `d5f4e32`，event `pull_request`）：`conclusion=failure`；步骤 4 `Set up Android SDK` failure，步骤 5 `Run verify (full)` skipped；原因：`sdkmanager` 报 `Warning: Failed to find package 'tools'`（旧 tools 包已从 SDK 仓库下架，cmdline-tools 16.0）。
-  - 修复 `d42552a`：仅 `Set up Android SDK` 步骤加 `with: packages: 'platform-tools platforms;android-35 build-tools;35.0.0'`；其余未动（REVIEW-14）。
-  - 重跑 `52271992250`（head `d42552a`）：`status=completed`、`conclusion=success`；run 10:04:04Z–10:08:18Z（约 4 分 14 秒）；job `verify` 10:04:12Z–10:08:17Z = **245 秒（4 分 05 秒）**；步骤 4、5 均 success；check run `verify` conclusion=success，ID `161651016466`。
-- 远程 `main` 保持 `4d70227`；修复只推 `agent/WP-0`；PR #1 当前 `state=open`、`mergeable_state=blocked`。
-- 工具链详见 `docs/TOOLCHAIN.md`；安装位置：Temurin JDK `17.0.21.1+2` 在 `C:\Users\shouj\.dsh\tools\jdk-17.0.21.1+2`（仓库外）；gitleaks 在 `.tools/`；Android SDK 在 `C:\Users\shouj\AppData\Local\Android\Sdk`。
+- **直推 main 被拒**：监督方电脑端实测 `git push origin HEAD:main`，服务器拒绝，原话 `GH006: Protected branch update failed for refs/heads/main — At least 1 approving review is required`；远程 main 未变动。
+- **CI 实际运行且通过**：首次 `52232559364`（提交 `d5f4e32`）在 `Set up Android SDK` 失败——默认旧 `tools` 包已下架，`sdkmanager` 报 `Warning: Failed to find package 'tools'`，`Run verify (full)` 被跳过；按监督方修复单提交 `d42552a`（仅 setup-android 增 `packages` 两行，REVIEW-14）→ 重跑 `52271992250` success，job 245 秒；记录提交 `91fcfe2` → 重跑 `52273143126` success，job 160 秒；两轮步骤 4 与步骤 5 均 success。
+- **无批准不可合并**：PR #1 批准前显示 `Merging is blocked`、合并按钮禁用（监督方浏览器核实）；保护规则：PR 必需、批准数 1、陈旧批准作废、Code Owners 审查、状态检查 `verify` 必需、分支须最新、管理员不可绕过、强推与删分支关闭。
+- **合并**：PR #1 由监督方以仓库所有者身份批准并合并，合并提交 `4a4dbdd`；`main` 共 25 个提交。治理链路（agent 分支 → PR → CI → 所有者批准 → 合并）端到端跑通。
+- **凭据经验**：经典 PAT 权限 `repo`＋`workflow`；首次漏选 `workflow` 导致分支推送被拒、CI 文件推不上；今后涉及 `.github/workflows` 的推送先确认 `workflow` 权限。到期日 2027-03-28，到期前需求方续期。
 
 ## 未决／阻塞
 
-- **无阻塞**：`jasonwu-dsh` PAT 已在本机可用且验证通过；WP-0C CI 已绿。
-- **待监督方最终验收**：WP-0C（`d42552a`，CI 重跑 success）；WP-1.0（`40ea179`）；REVIEW-12 整改复核。监督方签认前不把 WP-0C 写成「已验收」。
-- **WP-1 真实接口实测**：S-3 需需求方在本机未入仓配置中填 baseURL/key/model（REVIEW-10），等待期间只做 fixture，不记通过。
-- WP-2 及以后仍须等 WP-0C 监督方签认完成后开工；S-1～S-4 可在本地继续。
+- 无阻塞。收尾 PR（`agent/WP-0C-closeout` → `main`）待 CI 绿后由监督方批准合并；执行方不直推 main、不自行合并。
+- 收尾 PR 合并后 WP-0C 彻底关闭，WP-2 解冻开工。
+- S-3 真实接口实测依赖需求方本机未入仓配置；其余 S-1／S-2／S-4 可本地推进。
+- WP-1.0 监督方书面验收结论未单独列出（代码已在 main `4a4dbdd`），待监督方确认；不自行改记为已验收。
 
 ## 下一步
 
-1. 通知监督方：修复提交 `d42552a`，PR #1 的 `verify` 最终状态 **success**，job 245 秒，运行链接 `https://github.com/JasonWu-off/ai-writing-app/actions/runs/52271992250`；请监督方最终签认 WP-0C，并在 PR #1 上批准/合并（执行方不直推 main、不自行合并）。
-2. 按 TASKS.md 顺序开始 S-1（datastore-tink 兼容 spike，0.5 天）；S-2／S-4 可并行准备；S-3 待需求方提供本机未入仓 API 配置后做真实接口实测。
-3. WP-2 及以后保持不开工，直到 WP-0C 被监督方记为已验收。
+1. 推送 `agent/WP-0C-closeout`，开 PR（base `main`），等 `verify` CI 绿后通知监督方批准合并；不直推 main。
+2. 收尾 PR 合并后按 TASKS.md 开工 WP-2（顺序锁死：Room 基座 → 全数据域 → 不变量/迁移 → 备份），并按可用时间推进 S-1～S-4（S-3 等需求方配置）。
+3. 凭据到期日 2027-03-28 前由需求方续期；如遇权限不足立即停推送并在本文件记阻塞。

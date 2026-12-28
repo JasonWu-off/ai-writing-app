@@ -28,17 +28,17 @@ bash ./verify --report <path>      # 报告输出路径（默认 out/verify-repo
 |---|---|---|---|
 | WP-0A | 三件套、保护路径清单、REVIEW、出处登记表、仓库卫生 | 半日量级 | 已验收（2026-12-28） |
 | WP-0B | `verify` 骨架、gitleaks/许可证配置、CI、pre-commit 快速子集 | 半日量级 | 已验收（2026-12-28）；REVIEW-12 整改 `95cb0e3` 待监督方复核 |
-| WP-0C | GitHub 侧交付物（CODEOWNERS、保护配置清单、验收记录）；推送与服务器保护验收 | 半日量级 | 已实施-待监督方验收（CI 修复后已绿；CODEOWNERS `5e5af08`、修复 `d42552a`、PR #1 open） |
+| WP-0C | GitHub 侧交付物（CODEOWNERS、保护配置清单、验收记录）；推送与服务器保护验收 | 半日量级 | **已验收／完成（监督方 2026-12-28 晚签认）**；PR #1 合并 `4a4dbdd`，main 25 提交 |
 | WP-1.0 | 工程基线：Gradle wrapper、版本目录、最小 app 模块 | 0.5 天 | 已实施-待监督方验收 |
 | WP-1 S-1 | datastore-tink 兼容 spike | 0.5 天 | 未开始 |
 | WP-1 S-2 | Konsist 兼容 spike | 0.5 天 | 未开始 |
 | WP-1 S-3 | 自定义模型 API 实测 spike | 0.5 天实践 | 未开始 |
 | WP-1 S-4 | tokens 生成器二选一 | 对比 0.5 天＋落地 0.5 天 | 未开始 |
-| WP-2.0～2.7 | 数据层 §6.1 全数据域＋迁移＋不变量＋伏笔状态机＋备份 | 按半日再拆 | 未开始 |
+| WP-2.0～2.7 | 数据层 §6.1 全数据域＋迁移＋不变量＋伏笔状态机＋备份 | 按半日再拆 | 未开始（**已解冻**：监督方 2026-12-28 收尾单；收尾 PR 合并、WP-0C 彻底关闭后按顺序开工） |
 | WP-3.1～3.8 | 10 章最小竖切＋最小 UI＋四件套验收＋工期重估 | 按半日再拆 | 未开始 |
 | WP-4A／4B | 增量再结算 A/B 探针＋结论 ADR | 固定 2 天（含标注） | 未开始 |
 
-**闸门顺序**：WP-0A → WP-0B →（本地并行 WP-1.0 → 四个 spike）→ WP-0C 验收（远程到位后）→ WP-2 → WP-3（四件套）→ 第一里程碑工期重估 → WP-4（独立闸门）→ 阶段一关门以 WP-4 ADR 落档为准。未拿到远程地址前只做 WP-0 本地准备与 WP-1，不开始 WP-2 及以后。
+**闸门顺序**：WP-0A → WP-0B →（本地并行 WP-1.0 → 四个 spike）→ WP-0C 验收（已完成）→ WP-2 → WP-3（四件套）→ 第一里程碑工期重估 → WP-4（独立闸门）→ 阶段一关门以 WP-4 ADR 落档为准。监督方 2026-12-28 收尾单确认：WP-0C 签认完成后 WP-2 自此解冻，按本清单顺序开工；S-1 设备级场景在 WP-1 关闭前补完实测，S-3 真实接口待需求方本机未入仓配置。
 
 ---
 
@@ -70,12 +70,13 @@ bash ./verify --report <path>      # 报告输出路径（默认 out/verify-repo
   ```
   负向对照：在临时分支向被跟踪文件植入形似真实密钥的测试串（不推送）→ `bash ./verify --stage gitleaks` 必须非零退出；撤销后恢复 0。证据写入 `docs/evidence/phase1/WP-0B.md`（脱敏，不写完整密钥形态）。
 
-### WP-0C GitHub 侧交付物＋验收（状态：已实施-待监督方验收；CI 已绿）
+### WP-0C GitHub 侧交付物＋验收（状态：已验收／完成，监督方 2026-12-28 晚签认）
 
 - 目标：`.github/CODEOWNERS`（需求方/监督方用户名）；`docs/GITHUB-SETTINGS.md`（main 保护、必需状态检查、保护路径 CODEOWNERS 审批、禁止直推含管理员、PR 流程）；推送 `main` 基线与 `agent/WP-0`；`docs/evidence/phase1/WP-0C.md`。
 - 允许路径：`.github/CODEOWNERS`（保护路径，单独提交）、`docs/GITHUB-SETTINGS.md`、`docs/evidence/phase1/WP-0C.md`、`STATUS.md`、`TASKS.md`、`docs/REVIEW.md`。
-- 当前事实（2026-12-28）：`CODEOWNERS` 已提交 `5e5af08`（REVIEW-13）；远程 `https://github.com/JasonWu-off/ai-writing-app` 的 `main`=`4d70227`、`agent/WP-0`=`d42552a`；PR #1 open，base main ← head `agent/WP-0`，`mergeable_state=blocked`。首次 CI 运行 `52232559364` 在 `Set up Android SDK` 失败（默认 `tools` 包已下架）；按监督方修复单提交 `d42552a`（仅 setup-android 加 `packages` 参数，REVIEW-14）并推送，重跑 `52271992250` `conclusion=success`，job 245 秒，`Run verify (full)` success。监督方已实测分支保护与无批准不可合并通过。待监督方最终签认后才记「已验收」。
-- 验收判据：① 全新克隆＋干净 worktree 各跑 `bash ./verify` 退出 0；② 普通克隆 `git push origin HEAD:main` 被 GitHub 拒绝；③ `agent/WP-0` 的 PR 在 CODEOWNERS 批准前不能合并；④ PR 上 `verify` CI 实际运行成功；⑤ 证据落仓。当前 ②③ 监督方已实测，④ 本次重跑已通过，最终以监督方签认为准。
+- 最终事实（2026-12-28 晚）：`CODEOWNERS` `5e5af08`（REVIEW-13）；main 保护由监督方逐项核对并实测；PR #1 三项验收全部通过——①直推 main 被拒 `GH006: Protected branch update failed for refs/heads/main — At least 1 approving review is required`；②CI 实际运行并通过（首次 `52232559364` 因 setup-android 默认 `tools` 包下架失败；修复 `d42552a`（仅增 `packages` 两行，REVIEW-14）→ `52271992250` success，job 245 秒；记录提交 `91fcfe2` → `52273143126` success，job 160 秒）；③批准前 `Merging is blocked`、按钮禁用。监督方以所有者身份批准并合并 PR #1：合并提交 `4a4dbdd`，main 共 25 个提交。
+- 凭据定案：经典 PAT 权限 `repo`＋`workflow`；首次漏选 `workflow` 导致分支推送被拒、CI 文件推不上；今后涉及 `.github/workflows` 推送先确认 `workflow` 权限；到期日 **2027-03-28**，到期前需求方续期。
+- 状态：**已验收／完成**。本收尾记录经 `agent/WP-0C-closeout` PR 合入后彻底关闭；WP-2 自此解冻。
 
 ---
 
