@@ -1,0 +1,11 @@
+# pre-commit 快速子集：只作提交前反馈，不作门禁；门禁是 CI 与监督方重跑的 bash ./verify 全量。
+# 受保护路径：修改需经 docs/REVIEW.md 申请。
+repos:
+  - repo: local
+    hooks:
+      - id: verify-fast
+        name: verify --fast (secret worktree scan + env fingerprint)
+        entry: bash ./verify --fast --report out/pre-commit-report.txt
+        language: system
+        pass_filenames: false
+        always_run: true
