@@ -1,0 +1,355 @@
+#!/usr/bin/env bash
+# ai-writing-app 单入口验收脚本（WP-0B 骨架）
+# 受保护路径：修改必须先走 docs/REVIEW.md 申请并单独提交。
+#
+# 用法：
+#   bash ./verify
+#   bash ./verify --fast
+#   bash ./verify --stage <name>
+#   bash ./verify --report <path>
+#
+# 退出码：0 = 所选阶段全部 PASS 或按约定 SKIP；1 = 任一阶段 FAIL；2 = 用法错误。
+# 只检查不自动修复；退出码即结论。尚无产物的阶段报 SKIP 不报 PASS；产物引入后阶段即为必需。
+set -uo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$REPO_ROOT" || exit 1
+
+STAGE_ORDER="env build unit lint tokens screenshot arch connected license gitleaks"
+MODE="full"
+STAGE=""
+REPORT="out/verify-report.txt"
+GITLEAKS_VERSION_PIN="8.30.1"
+
+usage() {
+  cat <<'EOF'
+用法: bash ./verify [选项]
+  (无参数)                全量：env→build→unit→lint→tokens→screenshot→arch→connected→license→gitleaks
+  --fast                  pre-commit 快速子集：env＋工作区 gitleaks（不扫历史、不构建/不测试）
+  --stage <name>          只跑指定阶段（env 恒先跑）；name ∈ env|build|unit|lint|tokens|screenshot|arch|connected|license|gitleaks
+  --report <path>         报告路径（默认 out/verify-report.txt）
+  -h, --help              显示本帮助
+退出码：0 通过（允许约定 SKIP）；1 存在 FAIL；2 用法错误。
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --fast) MODE="fast"; shift ;;
+    --stage)
+      [ $# -ge 2 ] || { echo "verify: --stage 需要参数" >&2; usage >&2; exit 2; }
+      STAGE="$2"; shift 2 ;;
+    --stage=*) STAGE="${1#--stage=}"; shift ;;
+    --report)
+      [ $# -ge 2 ] || { echo "verify: --report 需要参数" >&2; usage >&2; exit 2; }
+      REPORT="$2"; shift 2 ;;
+    --report=*) REPORT="${1#--report=}"; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "verify: 未知参数 $1" >&2; usage >&2; exit 2 ;;
+  esac
+done
+
+if [ "$MODE" = "fast" ] && [ -n "$STAGE" ]; then
+  echo "verify: --fast 不能与 --stage 同时使用" >&2
+  exit 2
+fi
+if [ -n "$STAGE" ]; then
+  case " $STAGE_ORDER " in
+    *" $STAGE "*) ;;
+    *) echo "verify: 未知阶段 $STAGE（可用：$STAGE_ORDER）" >&2; exit 2 ;;
+  esac
+fi
+
+mkdir -p "$(dirname "$REPORT")" || { echo "verify: 无法创建报告目录 $(dirname "$REPORT")" >&2; exit 2; }
+: > "$REPORT"
+
+emit() { printf '%s\n' "$*" | tee -a "$REPORT"; }
+
+STAGE_RESULTS=()
+FAILED=0
+
+stage_pass() { emit "PASS: $1"; STAGE_RESULTS+=("PASS $1"); }
+stage_skip() { emit "SKIP: $1 — $2"; STAGE_RESULTS+=("SKIP $1 — $2"); }
+stage_fail() { emit "FAIL: $1 — $2"; STAGE_RESULTS+=("FAIL $1 — $2"); FAILED=1; }
+stage_begin() { emit ""; emit "── stage: $1 ──"; }
+
+run_logged() {
+  emit "  \$ $*"
+  "$@" >>"$REPORT" 2>&1
+  local rc=$?
+  emit "  exit=$rc"
+  return $rc
+}
+
+COMMIT="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+if [ -n "$(git status --porcelain 2>/dev/null)" ]; then DIRTY="true"; else DIRTY="false"; fi
+
+emit "ai-writing-app verify report"
+emit "timestamp_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+emit "commit: $COMMIT"
+emit "branch: $BRANCH"
+emit "dirty: $DIRTY"
+emit "mode: $MODE"
+emit "selected_stage: ${STAGE:-all}"
+emit "report: $REPORT"
+emit "gitleaks_pinned: $GITLEAKS_VERSION_PIN"
+
+# ─────────────────────────── env ───────────────────────────
+JAVA_BIN=""
+ANDROID_SDK=""
+detect_java() {
+  local c
+  shopt -s nullglob
+  local candidates=(
+    ${JAVA_HOME:+"$JAVA_HOME/bin/java"} ${JAVA_HOME:+"$JAVA_HOME/bin/java.exe"}
+    "$REPO_ROOT"/.tools/jdk*/bin/java "$REPO_ROOT"/.tools/jdk*/bin/java.exe
+    "$HOME"/.dsh/tools/jdk*/bin/java "$HOME"/.dsh/tools/jdk*/bin/java.exe
+    "/c/Program Files/Android/Android Studio/jbr/bin/java.exe"
+    "/c/Program Files/Java"/jdk*/bin/java.exe
+    "/c/Program Files/Eclipse Adoptium"/jdk*/bin/java.exe
+    "/c/Program Files/Microsoft"/jdk*/bin/java.exe
+    "/c/Program Files/Zulu"/zulu*/bin/java.exe
+    "/usr/lib/jvm"/*/bin/java
+  )
+  shopt -u nullglob
+  for c in "${candidates[@]}"; do
+    [ -f "$c" ] || continue
+    if "$c" -version >/dev/null 2>&1; then
+      JAVA_BIN="$c"
+      JAVA_HOME="$(cd "$(dirname "$c")/.." && pwd)"
+      export JAVA_HOME
+      return 0
+    fi
+  done
+  return 1
+}
+
+detect_sdk() {
+  local c
+  for c in "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}" "$HOME/AppData/Local/Android/Sdk" "$HOME/Android/Sdk" "/usr/local/lib/android/sdk" "/opt/android-sdk"; do
+    [ -n "$c" ] || continue
+    if [ -d "$c/platforms" ] || [ -d "$c/cmdline-tools" ]; then
+      ANDROID_SDK="$c"
+      ANDROID_HOME="$c"
+      export ANDROID_HOME
+      return 0
+    fi
+  done
+  return 1
+}
+
+toml_value() {
+  [ -f gradle/libs.versions.toml ] || return 0
+  grep -E "^[[:space:]]*$1[[:space:]]*=" gradle/libs.versions.toml | head -n 1 | sed -E 's/.*=[[:space:]]*"([^"]*)".*/\1/'
+}
+
+gradle_wrapper_version() {
+  local f="gradle/wrapper/gradle-wrapper.properties"
+  if [ -f "$f" ]; then
+    grep -E '^distributionUrl=' "$f" | head -n 1 | sed -E 's/.*gradle-([^-/]+)-.*/\1/'
+  fi
+}
+
+run_stage_env() {
+  stage_begin env
+  local ok=1
+  if ! command -v git >/dev/null 2>&1; then emit "  git: MISSING"; ok=0; fi
+  if detect_java; then
+    local jv
+    jv="$("$JAVA_BIN" -version 2>&1 | head -n 1)"
+    emit "  JDK: $("$JAVA_BIN" -version 2>&1 | head -n 1) | JAVA_HOME=$JAVA_HOME"
+  else
+    emit "  JDK: MISSING（已查 JAVA_HOME、.tools/jdk*、~/.dsh/tools/jdk*、Android Studio JBR、常见安装目录）"
+    ok=0
+  fi
+  if detect_sdk; then
+    emit "  ANDROID_HOME=$ANDROID_HOME"
+    emit "  ANDROID_SDK platforms: $(ls "$ANDROID_HOME/platforms" 2>/dev/null | tr '\n' ' ')"
+    emit "  ANDROID_SDK build-tools: $(ls "$ANDROID_HOME/build-tools" 2>/dev/null | tr '\n' ' ')"
+  else
+    emit "  ANDROID_HOME: MISSING（未找到含 platforms/ 或 cmdline-tools/ 的 SDK）"
+    ok=0
+  fi
+  local gw agp kotlin
+  gw="$(gradle_wrapper_version)"; agp="$(toml_value agp)"; kotlin="$(toml_value kotlin)"
+  emit "  gradle wrapper: ${gw:-未引入（WP-1.0）}"
+  emit "  AGP: ${agp:-未锁定（WP-1.0）}"
+  emit "  Kotlin: ${kotlin:-未锁定（WP-1.0）}"
+  emit "  OS: $(uname -srm)"
+  emit "  gitleaks: pinned v$GITLEAKS_VERSION_PIN（Gitleaks stage 解析实际版本）"
+  if [ "$ok" -eq 1 ]; then stage_pass env; else stage_fail env "JDK/Android SDK/git 缺失"; fi
+}
+
+# ─────────────────────────── build / unit / lint ───────────────────────────
+has_gradle() { [ -f gradlew ] || [ -f settings.gradle.kts ] || [ -f settings.gradle ]; }
+require_gradlew() {
+  if [ ! -f gradlew ]; then emit "  gradlew 缺失"; return 1; fi
+  return 0
+}
+
+run_stage_build() {
+  stage_begin build
+  if ! has_gradle; then stage_skip build "Gradle 工程尚未引入（自 WP-1.0 引入）"; return; fi
+  require_gradlew || { stage_fail build "Gradle 工程存在但缺少 gradlew"; return; }
+  if run_logged bash ./gradlew --no-daemon assembleDebug; then stage_pass build; else stage_fail build "assembleDebug 失败（明细见报告）"; fi
+}
+
+find_test_root() {
+  find . \( -path ./.git -o -path ./.tools -o -path ./.gradle -o -path ./.kotlin -o -name build -o -name out \) -prune -o -type d -path '*/src/test' -print -quit 2>/dev/null
+}
+
+run_stage_unit() {
+  stage_begin unit
+  if ! has_gradle; then stage_skip unit "Gradle 工程尚未引入（自 WP-1.0 引入）"; return; fi
+  require_gradlew || { stage_fail unit "缺少 gradlew"; return; }
+  local t; t="$(find_test_root)"
+  if [ -z "$t" ]; then stage_skip unit "未发现 src/test 单测源集（自 WP-1.0 起引入单测后必需）"; return; fi
+  if run_logged bash ./gradlew --no-daemon test; then stage_pass unit; else stage_fail unit "单测失败（明细见报告）"; fi
+}
+
+run_stage_lint() {
+  stage_begin lint
+  if ! has_gradle; then stage_skip lint "Gradle 工程尚未引入（自 WP-1.0 引入）"; return; fi
+  require_gradlew || { stage_fail lint "缺少 gradlew"; return; }
+  if [ ! -d app ]; then stage_skip lint "Android app 模块尚未引入（自 WP-1.0 引入）"; return; fi
+  if run_logged bash ./gradlew --no-daemon lintDebug; then stage_pass lint; else stage_fail lint "lintDebug 失败（明细见报告）"; fi
+}
+
+# ─────────────────────────── tokens ───────────────────────────
+run_stage_tokens() {
+  stage_begin tokens
+  if [ ! -d tokens ] && [ ! -d tools/tokens-generator ]; then
+    stage_skip tokens "tokens 源/生成器尚未引入（自 S-4 引入）"; return
+  fi
+  if ! has_gradle; then stage_fail tokens "tokens 已存在但 Gradle 工程缺失"; return; fi
+  require_gradlew || { stage_fail tokens "缺少 gradlew"; return; }
+  if ! run_logged bash ./gradlew --no-daemon generateTokens; then stage_fail tokens "generateTokens 失败（明细见报告）"; return; fi
+  local drift rc
+  drift="$(git status --porcelain -- theme tokens/generated 2>&1)"; rc=$?
+  if [ $rc -ne 0 ]; then stage_fail tokens "无法检查生成物漂移（git status 失败）"; return; fi
+  if [ -n "$drift" ]; then
+    emit "  生成物漂移（重生成后与已提交版本不一致）："
+    emit "$drift"
+    stage_fail tokens "生成文件与重生成结果不一致或未提交（diff 非空即红）"; return
+  fi
+  emit "  生成物一致：theme/tokens/generated 无漂移"
+  if ! run_logged bash scripts/verify/check-theme-literals.sh; then stage_fail tokens "theme 目录外存在硬编码色值或圆角字面量"; return; fi
+  stage_pass tokens
+}
+
+# ─────────────────────────── screenshot ───────────────────────────
+run_stage_screenshot() {
+  stage_begin screenshot
+  if [ ! -d goldens ] || [ -z "$(find goldens -type f -print -quit 2>/dev/null)" ]; then
+    stage_skip screenshot "组件级金图尚未由监督方录制（仅监督方可录；自 WP-3 截图校验起必需）"; return
+  fi
+  require_gradlew || { stage_fail screenshot "金图存在但缺少 gradlew"; return; }
+  if run_logged bash ./gradlew --no-daemon verifyPaparazziDebug; then stage_pass screenshot; else stage_fail screenshot "Paparazzi 截图校验失败（明细见报告）"; fi
+}
+
+# ─────────────────────────── arch ───────────────────────────
+run_stage_arch() {
+  stage_begin arch
+  if [ ! -d tests/architecture ]; then stage_skip arch "架构测试尚未引入（自 S-2 引入）"; return; fi
+  require_gradlew || { stage_fail arch "架构测试存在但缺少 gradlew"; return; }
+  if run_logged bash ./gradlew --no-daemon :tests:architecture:test; then stage_pass arch; else stage_fail arch "架构测试失败（明细见报告）"; fi
+}
+
+# ─────────────────────────── connected ───────────────────────────
+find_connected_root() {
+  find . \( -path ./.git -o -path ./.tools -o -path ./.gradle -o -path ./.kotlin -o -name build -o -name out \) -prune -o -type d \( -name androidTest -o -name connectedTest \) -print -quit 2>/dev/null
+}
+
+adb_bin() {
+  if [ -n "${ANDROID_SDK:-}" ] && [ -f "$ANDROID_SDK/platform-tools/adb.exe" ]; then printf '%s\n' "$ANDROID_SDK/platform-tools/adb.exe"; return; fi
+  if [ -n "${ANDROID_SDK:-}" ] && [ -f "$ANDROID_SDK/platform-tools/adb" ]; then printf '%s\n' "$ANDROID_SDK/platform-tools/adb"; return; fi
+  command -v adb 2>/dev/null || true
+}
+
+run_stage_connected() {
+  stage_begin connected
+  if ! has_gradle; then stage_skip connected "Gradle 工程尚未引入（设备级测试自 S-1 引入）"; return; fi
+  local t; t="$(find_connected_root)"
+  if [ -z "$t" ]; then stage_skip connected "未发现设备级测试源集（自 S-1 引入）"; return; fi
+  require_gradlew || { stage_fail connected "缺少 gradlew"; return; }
+  local adb; adb="$(adb_bin)"
+  if [ -z "$adb" ]; then stage_skip connected "无 adb 或未发现设备（REVIEW-04：不阻塞全量；S-1 关门前须补实测）"; return; fi
+  local devices; devices="$("$adb" devices 2>/dev/null | grep -E '[[:space:]]device$' || true)"
+  if [ -z "$devices" ]; then stage_skip connected "无已连接设备/模拟器（REVIEW-04：不阻塞全量；S-1 关门前须补实测）"; return; fi
+  emit "  设备：$(printf '%s' "$devices" | tr '\n' ';')"
+  if run_logged bash ./gradlew --no-daemon connectedDebugAndroidTest; then stage_pass connected; else stage_fail connected "connectedDebugAndroidTest 失败（明细见报告）"; fi
+}
+
+# ─────────────────────────── license ───────────────────────────
+run_stage_license() {
+  stage_begin license
+  if ! has_gradle; then stage_skip license "Gradle 工程尚未引入（Licensee 自 WP-1.0 引入）"; return; fi
+  require_gradlew || { stage_fail license "缺少 gradlew"; return; }
+  if [ ! -s config/license-allowlist.txt ]; then stage_fail license "config/license-allowlist.txt 缺失或为空"; return; fi
+  if run_logged bash ./gradlew --no-daemon licensee; then stage_pass license; else stage_fail license "Licensee 许可证扫描失败或未配置（明细见报告）"; fi
+}
+
+# ─────────────────────────── gitleaks ───────────────────────────
+run_stage_gitleaks() {
+  stage_begin gitleaks
+  local gb rc
+  gb="$(bash scripts/verify/bootstrap-gitleaks.sh)"; rc=$?
+  if [ $rc -ne 0 ] || [ -z "$gb" ] || [ ! -x "$gb" ]; then
+    stage_fail gitleaks "无法获取固定版本 v$GITLEAKS_VERSION_PIN（bootstrap rc=$rc）"; return
+  fi
+  local gv; gv="$("$gb" version 2>/dev/null | head -n 1)"
+  emit "  gitleaks actual: $gv ($gb)"
+  emit "  config: .gitleaks.toml"
+  if [ "$MODE" = "fast" ]; then
+    emit "  scope: working tree only（不扫历史）"
+    "$gb" dir --config .gitleaks.toml --redact --exit-code 1 --no-banner . >>"$REPORT" 2>&1
+    rc=$?
+  else
+    emit "  scope: full git history（含全部历史提交）"
+    "$gb" git --config .gitleaks.toml --redact --exit-code 1 --no-banner . >>"$REPORT" 2>&1
+    rc=$?
+  fi
+  emit "  exit=$rc"
+  if [ $rc -eq 0 ]; then stage_pass gitleaks; else stage_fail gitleaks "发现疑似密钥或扫描执行失败（rc=$rc；明细见报告，已 redact）"; fi
+}
+
+run_stage() {
+  case "$1" in
+    env) run_stage_env ;;
+    build) run_stage_build ;;
+    unit) run_stage_unit ;;
+    lint) run_stage_lint ;;
+    tokens) run_stage_tokens ;;
+    screenshot) run_stage_screenshot ;;
+    arch) run_stage_arch ;;
+    connected) run_stage_connected ;;
+    license) run_stage_license ;;
+    gitleaks) run_stage_gitleaks ;;
+    *) echo "verify: 未知阶段 $1" >&2; FAILED=1 ;;
+  esac
+}
+
+# ─────────────────────────── main ───────────────────────────
+run_stage env
+if [ "$MODE" = "fast" ]; then
+  run_stage gitleaks
+elif [ -n "$STAGE" ]; then
+  if [ "$STAGE" != "env" ]; then run_stage "$STAGE"; fi
+else
+  for s in build unit lint tokens screenshot arch connected license gitleaks; do
+    run_stage "$s"
+  done
+fi
+
+emit ""
+emit "══ summary ══"
+for r in "${STAGE_RESULTS[@]}"; do emit "$r"; done
+emit "dirty_at_start: $DIRTY"
+if [ "$FAILED" -ne 0 ]; then
+  emit "RESULT: FAIL (exit 1)"
+  exit 1
+else
+  emit "RESULT: PASS (exit 0)"
+  exit 0
+fi

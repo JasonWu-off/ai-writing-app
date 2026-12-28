@@ -1,0 +1,34 @@
+# CODEOWNERS — ai-writing-app
+# 保护路径归监督方：以下路径的任何改动需要 @JasonWu-off 批准（与 docs/PROTECTED-PATHS.md 逐项对应）。
+# 修改本文件本身也属于保护路径改动，须走 docs/REVIEW.md 申请并单独提交。
+
+# 1-3 验收脚本与扫描/许可证策略
+/verify                                   @JasonWu-off
+/scripts/verify/                          @JasonWu-off
+/.gitleaks.toml                           @JasonWu-off
+/config/license-allowlist.txt             @JasonWu-off
+
+# 4-6 CI、Git 钩子与 pre-commit（含本文件）
+/.github/                                 @JasonWu-off
+/.pre-commit-config.yaml                  @JasonWu-off
+/.githooks/                               @JasonWu-off
+
+# 7-8 tokens 唯一数值源与生成物
+/tokens/                                  @JasonWu-off
+/theme/                                   @JasonWu-off
+
+# 9-11 金图、架构测试、适配器 fixture
+/goldens/                                 @JasonWu-off
+/tests/architecture/                      @JasonWu-off
+/tests/fixtures/adapters/                 @JasonWu-off
+
+# 12-14 永久规则、状态机测试、保护路径清单自身
+/AGENTS.md                                @JasonWu-off
+/tests/state-machine/                     @JasonWu-off
+/docs/PROTECTED-PATHS.md                  @JasonWu-off
+
+# 15 权威依据基线（内容不得改动）
+/docs/DEVELOPMENT-GUIDE.md                @JasonWu-off
+/docs/DEPENDENCY-FINAL.md                 @JasonWu-off
+/docs/EXECUTION-SAFEGUARDS-FINAL.md       @JasonWu-off
+/docs/RISK-REGISTER.md                    @JasonWu-off

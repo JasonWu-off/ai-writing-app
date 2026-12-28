@@ -1,0 +1,21 @@
+title = "ai-writing-app secret scan (public repository standard)"
+
+# 继承 gitleaks 默认规则集（通用 API key、私钥、云凭据、token 等），再叠加项目自定义规则。
+[extend]
+useDefault = true
+
+# 自定义规则：DeepSeek 风格的 sk- 前缀密钥。任何疑似真实密钥一律由 verify 拦截。
+[[rules]]
+id = "deepseek-style-api-key"
+description = "DeepSeek-style API key (sk- followed by 20+ alphanumerics)"
+regex = '''\bsk-[A-Za-z0-9]{20,}\b'''
+keywords = ["sk-"]
+tags = ["key", "api"]
+
+# 全局例外：只排除本地工具/构建缓存/验证产物，不排除源码、文档、提交历史。
+[allowlist]
+description = "Build/tool caches and verify reports are not source"
+paths = [
+  '''(^|/)(\.tools|\.gradle|\.git|\.kotlin|out|build)(/|$)''',
+  '''(^|/)verify-report[^/]*\.txt$''',
+]

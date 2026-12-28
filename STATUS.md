@@ -1,71 +1,55 @@
 # STATUS
 
-> 单一进展入口。任何新 session 读本文件即可接续，不依赖对话记忆。
+> 单一进展入口。任何新 session 读本文件＋`TASKS.md`＋`docs/REVIEW.md` 即可接续，不依赖对话记忆。STATUS 与 git 不一致时以 git 为准。
+> 只记事实：最后已验证基线 commit、已实施待验收项、阻塞、下一步。自报「完成」不等于验收通过。
 
 ## 当前阶段
 
-- **阶段 0：已完成，等待用户验收。** 不写产品代码；验收通过前不进入阶段 1。
-- 阶段 0 交付物：`docs/PRD.md`、`docs/FEASIBILITY.md`、`docs/DESIGN-MAPPING.md`、`docs/STAGE-0-REPORT.md`，均已落库并提交。
-- 最近更新：2026-12-27。
+- **阶段一·地基，进行中**：监督与验收骨架 → 工程基线与四个 spike → 数据层 → 流水线最小竖切 → 增量再结算 A/B 探针（WP-4 为 WP-3 里程碑后的独立闸门）。
+- 阶段零文档仅作历史记录；阶段一权威依据为修订任务书、监督方裁定（`docs/REVIEW.md`）与 `docs/DEVELOPMENT-GUIDE.md` v3。
+- 最近更新：2026-12-28。
 
-## 权威与纪律
+## 基线与分支
 
-- 视觉数值唯一权威：任务书给出的 Atlas 参数。图库模板「和行」只在 DESIGN-MAPPING 中作版式结构参考，不进入 PRD 调研路径，不用其配色覆盖 Atlas。
-- 密钥纪律：不在对话中索要密钥，不写进代码/仓库/日志；阶段 0 未注册账号、未产生付费调用。
-- 提交规范：Conventional Commits，一事一提交。报告内不写自身 commit hash，统一记在本文件。
+| 项 | 值 |
+|---|---|
+| 远程仓库 | `origin` = `https://github.com/JasonWu-off/ai-writing-app.git`（公开）；`main`=`4d70227`（阶段零基线，未合并 WP-0 提交）；`agent/WP-0` 已推送 CI 修复提交 `d42552a`（记录提交随后推送到同一分支，head 前进；以 `git ls-remote` 为准） |
+| 执行方身份 | 机器账号 `jasonwu-dsh`（Write，push=true、admin=false）；本机 PAT 已通过 `git credential fill` 解析并核验身份，全程未打印明文；提交身份 `DSHWork Agent <agent@dshwork.local>` |
+| PR | #1「WP-0 + WP-1.0: repo skeleton, governance docs, CODEOWNERS, engineering baseline」open，base `main`，`mergeable_state=blocked`（保护要求批准，符合预期）；修复提交 `d42552a` 的 CI 已 success，记录提交推送后以最新 checks 为准 |
+| 监督方已验收基线 | WP-0A／WP-0B：`cd15e04` 复核通过（2026-12-28）；REVIEW-12 整改 `95cb0e3` 记录于 `a407830`；WP-1.0 与 WP-0C 待监督方最终验收 |
+| 最近提交 | `d42552a` `ci(WP-0C): fix setup-android packages, drop removed legacy tools package`；随后本记录提交 `chore(WP-0C): record CI rerun evidence and fix status` |
 
-## 交付物
+## 工作包状态（事实口径）
 
-| # | 文件 | 状态 | 对应提交 |
-|---|---|---|---|
-| 0 | 仓库基线：`README.md`、`.gitignore`、`STATUS.md` | 完成 | `fb55c5d` chore: bootstrap stage-0 repository baseline |
-| — | `research/template-hexing-notes.md`、`research/sources.md` | 完成 | `1b7f206` docs: record hexing template layout notes and source list |
-| 1 | `docs/FEASIBILITY.md` | 完成 | `1ca1abe` docs: add feasibility research for stage 0 |
-| 2 | `docs/PRD.md` | 完成 | `11eccaf` docs: add stage-0 PRD |
-| 3 | `docs/DESIGN-MAPPING.md` | 完成 | `a59980c` docs: add atlas-to-compose design mapping |
-| 4 | `docs/STAGE-0-REPORT.md` | 完成 | 见下方「提交记录」 |
+| 包 | 状态 | 说明 |
+|---|---|---|
+| WP-0A | 已验收（监督方 2026-12-28） | 四份权威文档、三件套、保护路径清单、REVIEW、ORIGINS 等；REVIEW-11 已追认 |
+| WP-0B | 已验收（监督方 2026-12-28）；加严整改已落实 | `verify` 骨架＋gitleaks＋许可证策略＋CI/pre-commit；REVIEW-12 整改 `95cb0e3` 工作流四个动作固定完整提交 SHA，干净重跑 verify 退出 0 |
+| WP-0C | 已实施-待监督方验收（CI 已绿） | `CODEOWNERS` `5e5af08`；PR #1 已开；首次 CI `52232559364` 在 `Set up Android SDK` 失败（默认 `tools` 包已下架）→ 按监督方修复单提交 `d42552a`（仅加 `with.packages`）并推送 → 重跑 `52271992250` `conclusion=success`，job 245 秒，`Run verify (full)` success。监督方已实测分支保护与无批准不可合并。最终以监督方签认为准 |
+| WP-1.0 | 已实施-待监督方验收 | `40ea179`：Gradle 8.11.1 wrapper、AGP 8.7.3、Kotlin 2.0.21、Licensee 1.14.1、`:app` 最小壳＋单测；`40ea179` 与最终 HEAD 干净工作区全量 verify 退出 0 |
+| S-1～S-4 | 未开始 | 已放行本地开工；时间盒与判据冻结 |
+| WP-2、WP-3、WP-4 | 未开始 | WP-2 及以后须等 WP-0C 监督方签认完成（含服务器保护实测）后开工 |
 
-## 提交记录
+## 已验证事实
 
-| 序 | hash | 类型 | 说明 |
-|---|---|---|---|
-| 1 | `fb55c5d` | chore | bootstrap stage-0 repository baseline |
-| 2 | `1b7f206` | docs | record hexing template layout notes and source list |
-| 3 | `1ca1abe` | docs | add feasibility research for stage 0 |
-| 4 | `11eccaf` | docs | add stage-0 PRD |
-| 5 | `a59980c` | docs | add atlas-to-compose design mapping |
-| 6 | `e057366` | docs | add stage-0 report and finalize status |
-| 7 | 见 `git log` 中 `docs: record stage-0 commit hashes in STATUS` | docs | 把第 6 笔的 hash 回填到本文件（本文件无法记录自身提交的 hash，第 7 笔的 hash 以 `git log` 为准） |
+- 监督方复核 WP-0A／WP-0B：全新 detached worktree 跑 `bash ./verify` 退出 0、`dirty:false`；四份权威文档哈希一致；保护路径清单与提交链符合；REVIEW-11 追认；REVIEW-12 动作 SHA 固定整改完成。
+- WP-1.0 本地验证（`40ea179`，干净工作区）：`bash ./verify` 退出 0；env PASS（JDK 17.0.21.1、SDK android-34/35/36、Gradle 8.11.1、AGP 8.7.3、Kotlin 2.0.21）；build PASS（`app-debug.apk` 9,435,678 字节）；unit PASS（`AppInfoTest` 1 用例 0 失败）；lint PASS（0 errors, 3 warnings：OldTargetApi/DataExtractionRules/MissingApplicationIcon）；license PASS；gitleaks PASS（v8.30.1 全历史）；tokens/screenshot/arch/connected 如实 SKIP。首次因 compileSdk 34 与 core-ktx 1.15.0 要求 ≥35 失败，已安装 `platforms;android-35` 并改 compileSdk 35 后通过。
+- WP-0C CI 事实（GitHub API 核实）：
+  - 首次运行 `52232559364`（head `d5f4e32`，event `pull_request`）：`conclusion=failure`；步骤 4 `Set up Android SDK` failure，步骤 5 `Run verify (full)` skipped；原因：`sdkmanager` 报 `Warning: Failed to find package 'tools'`（旧 tools 包已从 SDK 仓库下架，cmdline-tools 16.0）。
+  - 修复 `d42552a`：仅 `Set up Android SDK` 步骤加 `with: packages: 'platform-tools platforms;android-35 build-tools;35.0.0'`；其余未动（REVIEW-14）。
+  - 重跑 `52271992250`（head `d42552a`）：`status=completed`、`conclusion=success`；run 10:04:04Z–10:08:18Z（约 4 分 14 秒）；job `verify` 10:04:12Z–10:08:17Z = **245 秒（4 分 05 秒）**；步骤 4、5 均 success；check run `verify` conclusion=success，ID `161651016466`。
+- 远程 `main` 保持 `4d70227`；修复只推 `agent/WP-0`；PR #1 当前 `state=open`、`mergeable_state=blocked`。
+- 工具链详见 `docs/TOOLCHAIN.md`；安装位置：Temurin JDK `17.0.21.1+2` 在 `C:\Users\shouj\.dsh\tools\jdk-17.0.21.1+2`（仓库外）；gitleaks 在 `.tools/`；Android SDK 在 `C:\Users\shouj\AppData\Local\Android\Sdk`。
 
-> 查看方式：`git -C D:\DSHWork\ai-writing-app log --oneline`。
+## 未决／阻塞
 
-## 已核实事实（摘要，详见 docs/FEASIBILITY.md）
-
-- DeepSeek 官方 API（核实 2026-12-27）：模型 `deepseek-flash`（DeepSeek-V4.1-Flash-1214）与 `deepseek-v4-pro`；上下文 1M、输出上限 384K；`stream: true` 走 SSE，`data: [DONE]` 结束；等待期 `: keep-alive`；10 分钟未开始推理关连接；按账号并发 2500 / 500；思考模式默认开启，写作动作建议关闭。
-- 价格（元/百万 tokens，空闲/高峰）：`deepseek-flash` 命中 0.02/0.04、未命中 1/2、输出 4/8；`deepseek-v4-pro` 0.15/0.30、4.5/9.0、13.5/27.0；高峰为北京时间周一至周五（不含法定节假日）9:00–12:00、14:00–18:00。
-- 火山方舟：Chat Completions API 页面存在、兼容 OpenAI SDK、有模型价格页（Doubao-Seed-2.2-turbo 输入 3.00 / 缓存命中 0.15 / 输出 15.00 元每百万 tokens，输入长度档 [0,1024]）；流式细节/上下文/限流未取到正文 → 未核实。
-- Ktor Client SSE 插件：只需 `ktor-client-core`，可配自动重连、事件过滤、诊断 bufferPolicy（官方文档已读）。
-- Compose Rich Editor：Apache-2.0，1.3.0，基于 state-based `BasicTextField`，支持 Markdown/HTML 导入导出、撤销重做；Sora Editor：LGPL-2.1，代码编辑器，基于自定义 View。
-- Android `RenderEffect` 类存在（模糊 API，Android 12 引入）；实时模糊在 Android 12 及以下会闪退为任务书给定实测结论，按此降级。
-
-## 未核实项（汇总，明细见各文档）
-
-- FEASIBILITY §6：火山方舟流式/上下文/限流/实名要求/完整价格；OpenAI 定价与上下文；自建网关文档；DeepSeek 取消后服务端计费语义；Compose `BasicTextField`/`TextFieldState` 5 万字级滚动/输入/选区/流式追加/撤销栈实测；Compose Rich Editor 长文性能与版本兼容；Apache POI 等 Android 生成 docx 可行性；Room FTS 中文分词；上架合规清单；OkHttp SSE 官方页面本次未重读。
-- DESIGN-MAPPING §11：22 项设计数值缺口（浅色缺失 token、onPrimary、M3 其余槽位、玻璃层底色/透明度、字重/字体、M3 组件圆角、squircle 曲线、Dock 内部尺寸、卡片/行高/内边距、状态栏/标题栏、键盘弹出时 Dock 行为、弹簧 stiffness、卡片缩放档、转场缓动、菜单/弹窗玻璃档位、降级实色面、Dock 选中变色、图标库、空/加载/错误态样式）。
-- account-atlas 上游仓库参数未打开，Atlas 数值全部以任务书摘要为准。
-
-## 待用户拍板
-
-全部见 `docs/STAGE-0-REPORT.md` §4（D-01～D-22）与 `docs/DESIGN-MAPPING.md` §10（C-01～C-14）/ §11（D-* 未核实项）。最关键的五项：
-
-1. D-01 首发定位：自用工具（推荐）还是准备上架。
-2. D-02 首发主场景：网文小说（推荐）还是自媒体文案。
-3. D-03 MVP 纯文本 / Markdown 源文（推荐），富文本放后续。
-4. D-07 阶段 1 先接 DeepSeek 官方 API（推荐）。
-5. D-13 三级文字 30% 对比度约 2.4:1：仅用于非关键信息（推荐）还是提亮。
+- **无阻塞**：`jasonwu-dsh` PAT 已在本机可用且验证通过；WP-0C CI 已绿。
+- **待监督方最终验收**：WP-0C（`d42552a`，CI 重跑 success）；WP-1.0（`40ea179`）；REVIEW-12 整改复核。监督方签认前不把 WP-0C 写成「已验收」。
+- **WP-1 真实接口实测**：S-3 需需求方在本机未入仓配置中填 baseURL/key/model（REVIEW-10），等待期间只做 fixture，不记通过。
+- WP-2 及以后仍须等 WP-0C 监督方签认完成后开工；S-1～S-4 可在本地继续。
 
 ## 下一步
 
-1. 等用户验收阶段 0；按 `docs/STAGE-0-REPORT.md` §4 收集拍板结果并回填本文件。
-2. 验收通过后另起阶段 1（MVP）任务：第一件事是 5 万字编辑器性能 spike，然后按 `STAGE-0-REPORT.md` §2 顺序实现。
-3. 阶段 0 期间不写产品代码、不注册账号、不产生付费调用。
+1. 通知监督方：修复提交 `d42552a`，PR #1 的 `verify` 最终状态 **success**，job 245 秒，运行链接 `https://github.com/JasonWu-off/ai-writing-app/actions/runs/52271992250`；请监督方最终签认 WP-0C，并在 PR #1 上批准/合并（执行方不直推 main、不自行合并）。
+2. 按 TASKS.md 顺序开始 S-1（datastore-tink 兼容 spike，0.5 天）；S-2／S-4 可并行准备；S-3 待需求方提供本机未入仓 API 配置后做真实接口实测。
+3. WP-2 及以后保持不开工，直到 WP-0C 被监督方记为已验收。

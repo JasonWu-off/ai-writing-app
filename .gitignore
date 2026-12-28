@@ -1,4 +1,4 @@
-# 阶段 0 只有文档；以下为阶段 1 起生效的忽略项
+# 阶段 1 起生效的忽略项（阶段 0 历史文件保持已跟踪）
 .gradle/
 build/
 **/build/
@@ -16,7 +16,23 @@ keystore.properties
 # 密钥与本地配置一律不入库
 .env
 *.env
+.env.*
 secrets.properties
+*.pem
+*.key
+*.p12
+*.bks
+*.jceks
+api-keys*
+apikeys*
+secrets/
+
+# 验证工具、报告与运行日志（verify 可自动下载固定版本工具到 .tools/）
+.tools/
+out/
+verify-report*.txt
+*.log
+logs/
 
 # 系统文件
 .DS_Store
