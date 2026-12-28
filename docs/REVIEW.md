@@ -45,8 +45,8 @@
 | 提出方／日期 | 执行方（dsh），2026-12-28 |
 | 申请路径 | `AGENTS.md`、`docs/PROTECTED-PATHS.md`（WP-0A）；`verify`、`scripts/verify/**`、`.gitleaks.toml`、`config/license-allowlist.txt`、`.pre-commit-config.yaml`、`.github/workflows/verify.yml`（WP-0B） |
 | 依据 | 任务书 §1.3、§1.4、§1.6；DEVELOPMENT-GUIDE v3 §12.3–§12.4；监督方确认「verify 接口与 SKIP 约定批准」「即刻从 WP-0A 开始」 |
-| 改动内容 | 仅创建上述骨架文件，不含任何产品功能代码；WP-0A 与 WP-0B 的保护路径分别独立提交，不混功能提交 |
-| 状态 | 待监督方在 PR 审阅时追认（批准后由监督方改为 APPROVED；在此之前即使已提交也不视为最终通过） |
+| 改动内容 | 仅创建上述骨架文件，不含任何产品功能代码；WP-0A 与 WP-0B 的保护路径分别独立提交：WP-0A `b70302f`（AGENTS.md）、`f915691`（PROTECTED-PATHS.md）；WP-0B `b69e0b9`（verify 骨架）、`5f2ea48`（扫描与许可证配置）、`af30580`（CI 与 pre-commit） |
+| 状态 | 已按申请提交，待监督方在 PR 审阅时追认（PENDING-APPROVAL；批准后由监督方改为 APPROVED；在此之前即使已提交也不视为最终通过） |
 | 监督方裁定 | （待填） |
 
 ---

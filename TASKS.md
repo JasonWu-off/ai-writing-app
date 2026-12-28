@@ -27,7 +27,7 @@ bash ./verify --report <path>      # 报告输出路径（默认 out/verify-repo
 | 包 | 目标摘要 | 时间盒 | 状态 |
 |---|---|---|---|
 | WP-0A | 三件套、保护路径清单、REVIEW、出处登记表、仓库卫生 | 半日量级 | 已实施-待监督方验收 |
-| WP-0B | `verify` 骨架、gitleaks/许可证配置、CI、pre-commit 快速子集 | 半日量级 | 未开始 |
+| WP-0B | `verify` 骨架、gitleaks/许可证配置、CI、pre-commit 快速子集 | 半日量级 | 已实施-待监督方验收 |
 | WP-0C | GitHub 侧交付物（CODEOWNERS、保护配置清单、验收记录）；推送与服务器保护验收 | 半日量级 | 待需求方建仓（不阻塞本地） |
 | WP-1.0 | 工程基线：Gradle wrapper、版本目录、最小 app 模块 | 0.5 天 | 未开始 |
 | WP-1 S-1 | datastore-tink 兼容 spike | 0.5 天 | 未开始 |
@@ -58,7 +58,7 @@ bash ./verify --report <path>      # 报告输出路径（默认 out/verify-repo
   ```
 - 通过判据：六件套与四份权威文档均在版本控制；权威文档 SHA-256 与来件一致（见 `docs/evidence/phase1/WP-0A.md`）；提交信息带工作包 ID 且符合 Conventional Commits；无密钥/真实配置入仓。
 
-### WP-0B `verify` 骨架＋门禁（状态：未开始）
+### WP-0B `verify` 骨架＋门禁（状态：已实施-待监督方验收）
 
 - 目标：`verify` 单入口（全量/--fast/--stage/--report），env 阶段定位并打印 JDK/SDK/Gradle/gitleaks 等指纹；gitleaks 全历史扫描（固定版本＋校验和）；许可证 allowlist 策略；CI 工作流；pre-commit 快速子集；骨架对尚无产物的阶段报 SKIP。
 - 允许路径：`verify`、`scripts/verify/**`、`.gitleaks.toml`、`config/license-allowlist.txt`、`.pre-commit-config.yaml`、`.github/workflows/verify.yml`、`docs/TOOLCHAIN.md`、`docs/evidence/phase1/WP-0B.md`、`STATUS.md`、`TASKS.md`、`docs/REVIEW.md`（仅保护路径申请状态）。
