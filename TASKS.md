@@ -28,7 +28,7 @@ bash ./verify --report <path>      # 报告输出路径（默认 out/verify-repo
 |---|---|---|---|
 | WP-0A | 三件套、保护路径清单、REVIEW、出处登记表、仓库卫生 | 半日量级 | 已验收（2026-12-28） |
 | WP-0B | `verify` 骨架、gitleaks/许可证配置、CI、pre-commit 快速子集 | 半日量级 | 已验收（2026-12-28）；REVIEW-12 整改 `95cb0e3` 待监督方复核 |
-| WP-0C | GitHub 侧交付物（CODEOWNERS、保护配置清单、验收记录）；推送与服务器保护验收 | 半日量级 | 待需求方建仓（不阻塞本地） |
+| WP-0C | GitHub 侧交付物（CODEOWNERS、保护配置清单、验收记录）；推送与服务器保护验收 | 半日量级 | 进行中／阻塞于本机凭据（CODEOWNERS `5e5af08` 已落仓；未推送；待验收） |
 | WP-1.0 | 工程基线：Gradle wrapper、版本目录、最小 app 模块 | 0.5 天 | 已实施-待监督方验收 |
 | WP-1 S-1 | datastore-tink 兼容 spike | 0.5 天 | 未开始 |
 | WP-1 S-2 | Konsist 兼容 spike | 0.5 天 | 未开始 |
@@ -70,11 +70,12 @@ bash ./verify --report <path>      # 报告输出路径（默认 out/verify-repo
   ```
   负向对照：在临时分支向被跟踪文件植入形似真实密钥的测试串（不推送）→ `bash ./verify --stage gitleaks` 必须非零退出；撤销后恢复 0。证据写入 `docs/evidence/phase1/WP-0B.md`（脱敏，不写完整密钥形态）。
 
-### WP-0C GitHub 侧交付物＋验收（状态：待需求方建仓）
+### WP-0C GitHub 侧交付物＋验收（状态：进行中／阻塞于本机凭据）
 
-- 目标：`.github/CODEOWNERS`（需求方/监督方用户名）；`docs/GITHUB-SETTINGS.md`（main 保护、必需状态检查、保护路径 CODEOWNERS 审批、禁止直推含管理员、PR 流程）；推送 `agent/WP-0`；`docs/evidence/phase1/WP-0.md`。
-- 允许路径：`.github/CODEOWNERS`（保护路径，单独提交）、`docs/GITHUB-SETTINGS.md`、`docs/evidence/phase1/WP-0.md`、`STATUS.md`、`TASKS.md`。
-- 验收判据（需远程与需求方操作）：① 全新克隆＋干净 worktree 各跑 `bash ./verify` 退出 0；② 普通克隆 `git push origin HEAD:main` 被 GitHub 拒绝；③ `agent/wp-0` 的 PR 在 CODEOWNERS 批准前不能合并；④ 证据落仓。未完成前 STATUS 只记「待验收」，不得记通过。
+- 目标：`.github/CODEOWNERS`（需求方/监督方用户名）；`docs/GITHUB-SETTINGS.md`（main 保护、必需状态检查、保护路径 CODEOWNERS 审批、禁止直推含管理员、PR 流程）；推送 `main` 基线与 `agent/WP-0`；`docs/evidence/phase1/WP-0C.md`。
+- 允许路径：`.github/CODEOWNERS`（保护路径，单独提交）、`docs/GITHUB-SETTINGS.md`、`docs/evidence/phase1/WP-0C.md`、`STATUS.md`、`TASKS.md`、`docs/REVIEW.md`。
+- 当前事实（2026-12-28 交接单）：`CODEOWNERS` 已提交 `5e5af08`（REVIEW-13）；远程 `https://github.com/JasonWu-off/ai-writing-app` 空仓可达；本机无 `jasonwu-dsh` 可用 PAT（`gh` 未登录；已存 `x-access-token` 验证 401），按交接单只做本地准备，未添加 remote、未推送。待需求方在本机凭据存储录入可用 PAT 后继续。
+- 验收判据（需远程与需求方操作）：① 全新克隆＋干净 worktree 各跑 `bash ./verify` 退出 0；② 普通克隆 `git push origin HEAD:main` 被 GitHub 拒绝；③ `agent/wp-0` 的 PR 在 CODEOWNERS 批准前不能合并；④ PR 上 `verify` CI 实际运行成功；⑤ 证据落仓。未完成前 STATUS 只记「进行中／待验收」，不得记通过。
 
 ---
 

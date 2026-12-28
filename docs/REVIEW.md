@@ -64,9 +64,23 @@
 
 > 监督验收结论（2026-12-28）：WP-0A／WP-0B 通过；REVIEW-11 追认通过；WP-0C 维持待验收，等需求方建仓后补做；放行 WP-1.0 与 S-1～S-4 本地开工，WP-2 及以后仍须等 WP-0C 完成（含分支保护实测）。
 
+### REVIEW-13 WP-0C CODEOWNERS 落仓与首次推送授权（APPROVED，执行中）
+
+| 字段 | 内容 |
+|---|---|
+| 类型 | 保护路径新增（`.github/CODEOWNERS`）＋远程推送指令 |
+| 提出／授权方 | 监督方《WP-0C 交接单》（2026-12-28） |
+| 仓库与账号 | `https://github.com/JasonWu-off/ai-writing-app`（公开空仓）；CODEOWNERS `@JasonWu-off`；执行方机器账号 `jasonwu-dsh`（Write 已确认） |
+| 授权动作 | ① 以 `jasonwu-dsh` 凭据（仅本仓库 Contents 读写＋Pull requests 读写）配置本机 git/gh；② 在 `agent/WP-0` 新增 `.github/CODEOWNERS`（保护路径，单独提交）；③ 添加 `origin` 后先推 `main` 基线（当前 `4d70227` 历史），再推 `agent/WP-0`，开 PR base `main` ← `agent/WP-0`；④ 配合监督方三项实测；凭据可用前只做本地准备 |
+| 纪律 | PAT 只由需求方在本机凭据存储录入；不得经对话、仓库、日志传递或索要明文；保护生效后一切改动只走 `agent/*` 分支＋PR，不得再直推 main；三项实测通过前 WP-0C 不得记完成；WP-2 及以后仍不开工 |
+| 落实 | `.github/CODEOWNERS` 提交 `5e5af086443f665c32d1ea351e3153c340c56232`（仅该文件）；`docs/GITHUB-SETTINGS.md` 与 `docs/evidence/phase1/WP-0C.md` 记录执行状态；当前本地凭据检查未发现 `jasonwu-dsh` 可用 PAT，**阻塞于凭据**，未推送、未改动远程 |
+| 状态 | APPROVED；本地 CODEOWNERS 已完成，推送与服务器验收待凭据可用后继续 |
+
+---
+
 ## 新开问题
 
-（暂无。WP-0A／WP-0B 已通过监督验收；后续包发现新问题按编号续增。）
+（暂无。WP-0A／WP-0B 已通过监督验收；WP-0C 按 REVIEW-13 执行中；后续包发现新问题按编号续增。）
 
 ---
 

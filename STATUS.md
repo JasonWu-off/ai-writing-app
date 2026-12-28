@@ -18,7 +18,7 @@
 | 权威文档入仓提交 | `4976171` `docs(WP-0A): add governing documents baseline`（四份文档 SHA-256 与来件一致） |
 | 最近已实施包 | WP-1.0：`40ea179` `build(WP-1.0): add Gradle and Android engineering baseline`；本地验证证据 `docs/evidence/phase1/WP-1.0.md` |
 | 最后已验证基线 commit（执行方本地） | `40ea1798df2e6c640becf36f6ea449948c2ebd4a`（WP-1.0，干净工作区全量 verify 退出 0；待监督方复核） |
-| 远程 | 未配置。需求方建 GitHub 公开仓库后提供 URL、机器账号受限凭据、CODEOWNERS 用户名（REVIEW-03） |
+| 远程 | `origin` 尚未添加；目标仓库 `https://github.com/JasonWu-off/ai-writing-app`（空仓可达）。**阻塞**：本机未发现机器账号 `jasonwu-dsh` 的可用 PAT（`gh` 未登录；已存通用凭据 `x-access-token` 验证返回 401）；待需求方在本机凭据存储录入后按 REVIEW-13 顺序推送 |
 
 ## 工作包状态（事实口径）
 
@@ -26,7 +26,7 @@
 |---|---|---|
 | WP-0A | 已验收（监督方 2026-12-28） | 四份权威文档原样入仓（`4976171`）；`AGENTS.md`（`b70302f`）、`docs/PROTECTED-PATHS.md`（`f915691`）、`docs/REVIEW.md`／`docs/ORIGINS.md`（`356e78d`）、`.gitignore`/`.gitattributes`/`README.md`/`TASKS.md`/`STATUS.md`/证据（`a166c1f`）；REVIEW-11 已追认通过 |
 | WP-0B | 已验收（监督方 2026-12-28），加严整改待复核 | `verify` 骨架＋gitleaks v8.30.1 固定校验＋许可证策略＋CI 工作流＋pre-commit 快速子集；监督方复核 `cd15e04` 通过。REVIEW-12 整改：`95cb0e3` 将四个 GitHub Actions 动作固定为完整提交 SHA，提交 `95cb0e3` 干净重跑 verify 退出 0 |
-| WP-0C | 待需求方建仓（未验收） | GitHub 侧配置与服务器保护验收未做；不得记通过 |
+| WP-0C | 进行中／阻塞于本机凭据（未验收） | `.github/CODEOWNERS` 已按交接单落仓：`5e5af08` `ci(WP-0C): add CODEOWNERS for protected paths`（保护路径单独提交，REVIEW-13）；`docs/GITHUB-SETTINGS.md`、`docs/evidence/phase1/WP-0C.md` 已备；未添加 remote、未推送。本机凭据检查：`gh` 未登录；`jasonwu-dsh` 无已存凭据；通用 `x-access-token` 条目对 API 返回 401。需需求方在本机凭据存储录入 `jasonwu-dsh` 的细粒度 PAT（Contents 读写＋Pull requests 读写，仅本仓库），不经对话传递 |
 | WP-1.0 | 已实施-待监督方验收 | `40ea179`：Gradle 8.11.1 wrapper、AGP 8.7.3、Kotlin 2.0.21、Licensee 1.14.1、`:app` 最小启动壳＋单测；`compileSdk 35`（本轮经 sdkmanager 安装 android-35）、`targetSdk 34`、`minSdk 26`；干净工作区 `bash ./verify` 退出 0（build/unit/lint/license/gitleaks PASS，tokens/screenshot/arch/connected 如实 SKIP） |
 | S-1～S-4 | 未开始 | 待按 TASKS.md 顺序执行；时间盒与判据已冻结 |
 | WP-2、WP-3、WP-4 | 未开始 | 未拿到远程地址前不开始 WP-2 及以后 |
@@ -46,13 +46,12 @@
 
 ## 未决／阻塞
 
-- **非阻塞（本地）**：REVIEW-03 等待需求方建公开仓库与凭据；REVIEW-11 已追认；REVIEW-12 整改已完成待监督方复核 `95cb0e3`。
-- **WP-0C 未验收**：远程分支保护、干净克隆 verify、直推 main 被拒、GitHub Actions 实跑均待远程建仓后补做；不得记通过。
+- **WP-0C 阻塞**：远程仓库已建且可达，但本机没有可用的 `jasonwu-dsh` PAT（已存 `x-access-token` 凭据验证 401，且账号不符）。需求方在本机凭据存储录入后，执行方按 REVIEW-13：`git remote add origin` → 推 `main` 基线（仅保护生效前一次）→ 推 `agent/WP-0` → 开 PR → 配合监督方三项实测。三项通过前保持「进行中」，不得记通过。
 - **WP-1 真实接口实测**：S-3 需需求方在本机未入仓配置中填 baseURL/key/model（REVIEW-10），等待期间只做 fixture 部分，不记通过。
-- 暂无其他阻塞；WP-2 及以后仍须等 WP-0C 完成（含分支保护实测）后开工。
+- WP-2 及以后仍须等 WP-0C 完成（含分支保护实测）后开工；S-1～S-4 可在本地继续。
 
 ## 下一步
 
-1. 监督方复核加严整改提交 `95cb0e3`（工作流 SHA 固定）并在合适时机合并 `agent/WP-0`。
-2. WP-1.0 已实施（`40ea179`）待监督方验收；随后按 TASKS.md 顺序执行 S-1～S-4（本地，S-3 真实接口实测需需求方配置）；WP-2 及以后等 WP-0C 完成（含分支保护实测）。
-3. 需求方提供远程 URL／凭据／CODEOWNERS 用户名后补做 WP-0C、推送 `agent/wp-0` 并开 PR；服务器保护验收与 CI 实跑在远程就绪前保持「待验收」。
+1. **等待需求方**：在本机凭据存储录入机器账号 `jasonwu-dsh` 的细粒度 PAT（仅本仓库，Contents 读写＋Pull requests 读写），然后告知「凭据已就绪」；执行方将先以不打印内容方式验证身份与权限，再执行 REVIEW-13 的推送与开 PR。
+2. WP-1.0 已实施（`40ea179`）待监督方验收；S-1～S-4 可按 TASKS.md 继续（本地，S-3 真实接口实测需需求方配置）；WP-2 及以后等 WP-0C 完成。
+3. 监督方在 main 落仓后配置保护（清单见 `docs/GITHUB-SETTINGS.md`），并实测三项：直推 main 被拒；PR 上 CI `verify` 实跑；CODEOWNERS 批准前 PR 不可合并。
