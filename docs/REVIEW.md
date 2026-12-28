@@ -73,14 +73,28 @@
 | 仓库与账号 | `https://github.com/JasonWu-off/ai-writing-app`（公开空仓）；CODEOWNERS `@JasonWu-off`；执行方机器账号 `jasonwu-dsh`（Write 已确认） |
 | 授权动作 | ① 以 `jasonwu-dsh` 凭据（仅本仓库 Contents 读写＋Pull requests 读写）配置本机 git/gh；② 在 `agent/WP-0` 新增 `.github/CODEOWNERS`（保护路径，单独提交）；③ 添加 `origin` 后先推 `main` 基线（当前 `4d70227` 历史），再推 `agent/WP-0`，开 PR base `main` ← `agent/WP-0`；④ 配合监督方三项实测；凭据可用前只做本地准备 |
 | 纪律 | PAT 只由需求方在本机凭据存储录入；不得经对话、仓库、日志传递或索要明文；保护生效后一切改动只走 `agent/*` 分支＋PR，不得再直推 main；三项实测通过前 WP-0C 不得记完成；WP-2 及以后仍不开工 |
-| 落实 | `.github/CODEOWNERS` 提交 `5e5af086443f665c32d1ea351e3153c340c56232`（仅该文件）；`docs/GITHUB-SETTINGS.md` 与 `docs/evidence/phase1/WP-0C.md` 记录执行状态；当前本地凭据检查未发现 `jasonwu-dsh` 可用 PAT，**阻塞于凭据**，未推送、未改动远程 |
-| 状态 | APPROVED；本地 CODEOWNERS 已完成，推送与服务器验收待凭据可用后继续 |
+| 落实 | `.github/CODEOWNERS` 提交 `5e5af086443f665c32d1ea351e3153c340c56232`（仅该文件）；`docs/GITHUB-SETTINGS.md` 与 `docs/evidence/phase1/WP-0C.md` 记录执行状态；需求方后续已在本机录入 `jasonwu-dsh` PAT，身份/权限核验通过；`origin` 已配置，远程 `main`=`4d70227`、`agent/WP-0` 已推送，PR #1 已开（head `d42552a`，open，`mergeable_state=blocked`） |
+| 状态 | APPROVED；CODEOWNERS、推送与开 PR 已完成；服务器保护/无批准不可合并已由监督方实测，CI 重跑已通过（见 REVIEW-14），待监督方最终签认 WP-0C |
+
+### REVIEW-14 WP-0C CI 修复：setup-android 去掉已下架的旧 tools 包（监督方故障单，APPROVED 并已落实）
+
+| 字段 | 内容 |
+|---|---|
+| 类型 | 保护路径修改（`.github/workflows/verify.yml`） |
+| 提出／授权方 | 监督方《WP-0C CI 修复单-1》（2026-12-28） |
+| 故障事实 | PR #1 首次 CI 运行 `52232559364`（提交 `d5f4e32`）在 `Set up Android SDK` 步骤失败 18 秒；`android-actions/setup-android` 默认安装旧版 `tools` 包，该包已从 SDK 仓库下架（cmdline-tools 16.0），`sdkmanager` 报 `Warning: Failed to find package 'tools'` 退出码 1；`bash ./verify` 未被执行 |
+| 批准改动 | 仅给 `Set up Android SDK` 步骤增加 `with: packages: 'platform-tools platforms;android-35 build-tools;35.0.0'`；其余内容一字不动（verify 脚本、其他步骤、四个动作 SHA 固定均不变） |
+| 落实提交 | `d42552adb6c306eeeca1d4a742e63b3abc05ae73` `ci(WP-0C): fix setup-android packages, drop removed legacy tools package`（仅工作流文件，单独保护路径提交） |
+| 推送 | `git push origin agent/WP-0` 成功（`d5f4e32..d42552a`），PR #1 自动更新并重跑 |
+| 重跑结果 | 运行 `52271992250`（head `d42552a`，event `pull_request`）：`status=completed`、`conclusion=success`；job `verify` 开始 `2026-12-28T10:04:12Z`、完成 `10:08:17Z`，**245 秒（4 分 05 秒）**；步骤 4 `Set up Android SDK` 与步骤 5 `Run verify (full)` 均为 success；运行 URL `https://github.com/JasonWu-off/ai-writing-app/actions/runs/52271992250` |
+| 证据 | `docs/evidence/phase1/WP-0C.md` §2–§4；未扩大改动范围；WP-0C 在监督方最终签认前记「已实施-待监督方验收（CI 绿）」 |
+| 状态 | 已完成（本地/远程 CI 验证通过），待监督方最终验收 |
 
 ---
 
 ## 新开问题
 
-（暂无。WP-0A／WP-0B 已通过监督验收；WP-0C 按 REVIEW-13 执行中；后续包发现新问题按编号续增。）
+（暂无。WP-0A／WP-0B 已通过监督验收；WP-0C 按 REVIEW-13／14 执行，CI 已变绿待监督方最终签认；后续包发现新问题按编号续增。）
 
 ---
 
