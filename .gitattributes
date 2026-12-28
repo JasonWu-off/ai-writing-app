@@ -1,0 +1,16 @@
+# 统一行尾：文本文件入库 LF；Windows 脚本保持 CRLF
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制文件不参与文本转换与 diff
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.jar binary
+*.zip binary
+*.gz binary
+*.keystore binary
+*.jks binary
