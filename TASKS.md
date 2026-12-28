@@ -29,7 +29,7 @@ bash ./verify --report <path>      # 报告输出路径（默认 out/verify-repo
 | WP-0A | 三件套、保护路径清单、REVIEW、出处登记表、仓库卫生 | 半日量级 | 已验收（2026-12-28） |
 | WP-0B | `verify` 骨架、gitleaks/许可证配置、CI、pre-commit 快速子集 | 半日量级 | 已验收（2026-12-28）；REVIEW-12 整改 `95cb0e3` 待监督方复核 |
 | WP-0C | GitHub 侧交付物（CODEOWNERS、保护配置清单、验收记录）；推送与服务器保护验收 | 半日量级 | 待需求方建仓（不阻塞本地） |
-| WP-1.0 | 工程基线：Gradle wrapper、版本目录、最小 app 模块 | 0.5 天 | 未开始 |
+| WP-1.0 | 工程基线：Gradle wrapper、版本目录、最小 app 模块 | 0.5 天 | 已实施-待监督方验收 |
 | WP-1 S-1 | datastore-tink 兼容 spike | 0.5 天 | 未开始 |
 | WP-1 S-2 | Konsist 兼容 spike | 0.5 天 | 未开始 |
 | WP-1 S-3 | 自定义模型 API 实测 spike | 0.5 天实践 | 未开始 |
@@ -82,7 +82,7 @@ bash ./verify --report <path>      # 报告输出路径（默认 out/verify-repo
 
 统一模板字段：问题／拍板人／时间盒／数字判据／备案路线／证据／决策／复议条件；每项一页报告＋ADR。
 
-### WP-1.0 工程基线（0.5 天）
+### WP-1.0 工程基线（0.5 天，状态：已实施-待监督方验收）
 
 - 目标：Gradle wrapper、版本目录锁定 Kotlin/AGP/Gradle、最小 `app` 模块可编译；模块命名先行 `core:model`、`core:data`、`core:engine`、`feature:*` 等。
 - 允许路径：`settings.gradle.kts`、`build.gradle.kts`、`gradle.properties`、`gradle/libs.versions.toml`、`gradlew`、`gradlew.bat`、`gradle/wrapper/**`、`build-logic/**`、`app/**`、`docs/evidence/phase1/WP-1.0.md`、`STATUS.md`、`TASKS.md`。
