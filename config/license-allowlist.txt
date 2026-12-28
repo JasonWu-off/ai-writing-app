@@ -1,0 +1,24 @@
+# License allowlist — ai-writing-app
+# 受保护路径（归监督方维护；执行方修改须走 docs/REVIEW.md 申请）。
+# 策略：默认拒绝（deny-by-default）。仅允许下列宽松 SPDX 许可证；未知许可证一律按不允许处理并上报监督方。
+# WP-1.0 起由 Licensee 插件读取/对照本策略；列出的是允许标识，不是当前依赖清单（依赖清单见后续 SBOM）。
+#
+# 允许的宽松许可证：
+Apache-2.0
+MIT
+BSD-2-Clause
+BSD-3-Clause
+ISC
+0BSD
+Unlicense
+CC0-1.0
+Unicode-3.0
+Unicode-DFS-2016
+Zlib
+BSL-1.0
+PostgreSQL
+Python-2.0
+#
+# 明确不允许（不在上表，命中即红；记录于此仅作政策说明）：
+# GPL-2.0 / GPL-3.0 / AGPL-3.0 / LGPL-2.1 / LGPL-3.0 / SSPL / BUSL 及任何未知或自定义许可证。
+# 例外只能由监督方批准并在 docs/REVIEW.md 留痕后加入本文件（单独提交）。
