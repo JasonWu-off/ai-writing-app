@@ -85,4 +85,20 @@
 1. GitHub Actions 工作流尚未在服务器实际运行（无远程，WP-0C 待需求方建仓后补做）；本地 ubuntu 行为未实测，本地 Windows Git Bash 行为已实测。
 2. 保护路径首次创建申请（REVIEW-11）待监督方追认。
 3. WP-1.0 引入 Gradle 工程后，build/unit/lint/license 阶段将转为必需；届时若任务名或工具配置需调整 `verify`，按保护路径申请修改。
-4. `docs/TOOLCHAIN.md` 是否接受第三方动作标签（`@v4`/`@v3`）而非提交 SHA 固定，待监督方确认。
+4. `docs/TOOLCHAIN.md` 是否接受第三方动作标签（`@v4`/`@v3`）而非提交 SHA 固定，待监督方确认。——**已由监督方裁定加严（REVIEW-12），见 §6，已闭环。**
+
+## 6. 监督验收与加严整改（REVIEW-12，2026-12-28）
+
+监督方独立复核结论：WP-0A／WP-0B 通过（复核基线 `cd15e042e1dceebc103c3fe11451abadb81edee0`）；REVIEW-11 追认保护路径首次创建；WP-0C 维持待验收；放行 WP-1.0 与 S-1～S-4。
+
+加严整改落实：
+
+- 提交：`95cb0e3d843ea7b0b79162853b1b6057d6d996f5` `ci(WP-0B): pin GitHub Actions to full commit SHAs`（仅 `.github/workflows/verify.yml`，独立保护路径提交）。
+- 固定值（2026-12-28 `git ls-remote` 解析各上游标签指向）：
+  - `actions/checkout@11d5960a326750d5838078e36cf38b85af677262`（v4）
+  - `actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3`（v4）
+  - `android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407`（v3）
+  - `actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02`（v4）
+- 工作流 SHA-256（整改后）：`726c89ca1d3f11460bcac07d92240d9c987e127d5d7b0d9df49a472f05b7da91`。
+- 验证：在提交 `95cb0e3` 的干净工作区重跑 `bash ./verify --report out/wp0b-post-pin.txt`，退出码 `0`、`commit: 95cb0e3d843ea7b0b79162853b1b6057d6d996f5`、`dirty: false`；env PASS、gitleaks PASS（全历史 0 泄漏），其余阶段如实 SKIP，`RESULT: PASS (exit 0)`。
+- 工作流仍未在 GitHub 服务器实际运行（无远程）；随 WP-0C 首个 PR 验收。

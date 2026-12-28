@@ -46,14 +46,27 @@
 | 申请路径 | `AGENTS.md`、`docs/PROTECTED-PATHS.md`（WP-0A）；`verify`、`scripts/verify/**`、`.gitleaks.toml`、`config/license-allowlist.txt`、`.pre-commit-config.yaml`、`.github/workflows/verify.yml`（WP-0B） |
 | 依据 | 任务书 §1.3、§1.4、§1.6；DEVELOPMENT-GUIDE v3 §12.3–§12.4；监督方确认「verify 接口与 SKIP 约定批准」「即刻从 WP-0A 开始」 |
 | 改动内容 | 仅创建上述骨架文件，不含任何产品功能代码；WP-0A 与 WP-0B 的保护路径分别独立提交：WP-0A `b70302f`（AGENTS.md）、`f915691`（PROTECTED-PATHS.md）；WP-0B `b69e0b9`（verify 骨架）、`5f2ea48`（扫描与许可证配置）、`af30580`（CI 与 pre-commit） |
-| 状态 | 已按申请提交，待监督方在 PR 审阅时追认（PENDING-APPROVAL；批准后由监督方改为 APPROVED；在此之前即使已提交也不视为最终通过） |
-| 监督方裁定 | （待填） |
+| 状态 | APPROVED（监督方 2026-12-28 验收结论追认通过） |
+| 监督方裁定 | 追认通过。保护路径清单覆盖任务书全部保护对象，合理扩列；修改申请流程与「尺子归监督方」原则一致。自此保护路径改动一律走 REVIEW 申请＋单独提交，无追认通道。 |
 
----
+### REVIEW-12 WP-0B 加严整改：CI 动作按完整提交 SHA 固定（已批准并完成）
+
+| 字段 | 内容 |
+|---|---|
+| 类型 | 保护路径修改（监督方裁定加严，APPROVED） |
+| 提出／裁定方 | 监督方，2026-12-28《WP-0A／WP-0B 监督验收结论》 |
+| 申请路径 | `.github/workflows/verify.yml`（`.github/**` 保护路径） |
+| 要求 | 全部动作由标签引用改为完整提交 SHA 固定：`actions/checkout`、`actions/setup-java`、`android-actions/setup-android`、`actions/upload-artifact`；以一笔 `ci(WP-0B)` 后续提交完成；verify 重跑退出 0 后在 evidence 记录；WP-0C 开 PR 前完成 |
+| 落实提交 | `95cb0e3 ci(WP-0B): pin GitHub Actions to full commit SHAs`（仅该工作流文件，独立提交） |
+| 固定值 | checkout `11d5960a326750d5838078e36cf38b85af677262`（v4）；setup-java `cf277c60eb25467037889841efdb72551f06f6c3`（v4）；setup-android `9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407`（v3）；upload-artifact `ea165f8d65b6e75b540449e92b4886f43607fa02`（v4）。2026-12-28 以 `git ls-remote` 从各上游仓库解析标签指向 |
+| 验证 | 提交 `95cb0e3` 干净工作区重跑 `bash ./verify` 退出 0、`dirty: false`；证据见 `docs/evidence/phase1/WP-0B.md` §6 |
+| 状态 | 已完成；自此保护路径改动一律走 REVIEW 申请＋单独提交，无追认通道 |
+
+> 监督验收结论（2026-12-28）：WP-0A／WP-0B 通过；REVIEW-11 追认通过；WP-0C 维持待验收，等需求方建仓后补做；放行 WP-1.0 与 S-1～S-4 本地开工，WP-2 及以后仍须等 WP-0C 完成（含分支保护实测）。
 
 ## 新开问题
 
-（暂无。WP-0A 复核未发现需要监督方额外裁定的新冲突；如后续包发现，按编号续增。）
+（暂无。WP-0A／WP-0B 已通过监督验收；后续包发现新问题按编号续增。）
 
 ---
 

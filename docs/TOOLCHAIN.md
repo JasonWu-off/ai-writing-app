@@ -36,4 +36,4 @@
 
 - 常见路径均未发现 JDK；按 REVIEW-04 从 Adoptium 官方 API 获取 Temurin 17.0.21.1+2 Windows x64 zip（191,150,540 字节），解压到 `C:\Users\shouj\.dsh\tools\jdk-17.0.21.1+2`，验证 `java -version` 输出 `openjdk version "17.0.21.1" 2026-11-17`。
 - gitleaks 首次由 `verify` 自动下载到仓库内 `.tools/`，该目录被 `.gitignore` 排除；未使用系统安装，未写入 PATH。
-- 注意：GitHub Actions 工作流引用的动作标签（`@v4`／`@v3`）在当前无远程环境下尚未实际运行；首次推送后由监督方核对 CI 结果。若监督方要求动作按 SHA 固定，走保护路径申请修改。
+- 注意：GitHub Actions 工作流引用的动作已按监督方 REVIEW-12 加严裁定改为**完整提交 SHA 固定**（标签仅作行尾注释）：`actions/checkout@11d5960a326750d5838078e36cf38b85af677262`（v4）、`actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3`（v4）、`android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407`（v3）、`actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02`（v4）。解析日期 2026-12-28（`git ls-remote` 各上游仓库）。当前无远程环境下工作流尚未实际运行；首次推送后由监督方随首个 PR 验收 CI 实跑结果。更新任何动作 SHA 须走保护路径申请。
